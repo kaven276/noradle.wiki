@@ -101,6 +101,25 @@ oracledb.getConnection(
 2. you leave sql code in javascript code, no compile-time check, no good auto format
 3. if you have lots of sql for a servlet, you must call multiple times to oracle, network efficiency is not good
 
+performance is bad
+===================
+
+Statement Caching is required
+-----------------------------
+
+if repeated statement send to oracle, it will cause repeated parse, 
+neglect performance.
+
+but if all sql is executed in stored procedure, 
+statement is natively cached and shared by all clients, 
+performance is best.
+
+db pool use multiple TCP connection
+------------------------------------
+
+have the problem or TCP handshake / lazy startup TCP problems.
+
+
 so I decide not to use oracle native driver based mode to let node to connect to oracle.
 
 see my another wiki for UTL_TCP based node-to-oracle connectivity
