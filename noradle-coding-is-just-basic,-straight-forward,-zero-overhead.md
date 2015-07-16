@@ -1,4 +1,4 @@
-make connection & use connection
+make & use connection
 =================================
 
 just use, no code to manager a connection pool, no retry code to reconnect a lost dispatcher.
@@ -23,5 +23,7 @@ noradle can convert JSON input to name-value pair, all r.getx API can be used to
 
 or under oracle12c, noradle can put JSON as rb.blob_entity, you can use oracle12c's JSON API to process the data.
 
-convert sql result sets to javascript object or JSON, hierachical data synthesis supported
+sql result sets to javascript data
 =====================================================
+
+convert sql result sets to javascript object or JSON, hierachical data synthesis supported
