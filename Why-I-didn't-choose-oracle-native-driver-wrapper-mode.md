@@ -1,3 +1,5 @@
+complex and error prone installation and configuration
+=======================================================
 
 below is the installation requirement of node-oracle
 
@@ -13,10 +15,58 @@ Other than install oracle client software package,
 you need ENV/os-lib/tool/symlink to let node-to-oracle driver to work!
 But if it's not on linux, but on windows or macos ?
 
-
+You can just call oracle as data service, not full servlet
+===========================================================
 Node client connected to oracle, and submit SQL, 
 but you cannot write a complete-functional servlet on PL/SQL stored procedure.
 
+parameter is much overhead
+----------------------------
+
+when you have to code complex in bind, out bind, in out bind to call a stored procedure.
+
+```
+ar bindvars = {
+  i:  'Chris',  // default is type STRING and direction IN
+  io: { val: 'Jones', dir : oracledb.BIND_INOUT },
+  o:  { type: oracledb.NUMBER, dir : oracledb.BIND_OUT },
+}
+connection.execute(
+  "BEGIN testproc(:i, :io, :o); END;",
+  bindvars,
+  function (err, result)
+  {
+    if (err) {
+      console.error(err.message);
+      return;
+     }
+    console.log(result.outBinds);
+  });
+```
+
+but see noradle:
+
+in noradle client code
+```javascript
+var dbPool = Noradle.DBDriver.connect([9009, 'localhost'], {cid : 'test', passwd : 'test' });
+var dbc = new Noradle.NDBC(dbPool);
+dbc.call('dbuser.package.procedure', {
+   pNum:1,
+   pStr:"hello",
+   pDate:"2015-07-16 17:03:04"
+  }, function(status, headers, page) {
+...
+};
+```
+in PL/SQL servet code
+```plsql
+  r.getn('pNum')  =>  number type: 1
+  r.getc('pStr') => varchar2 type: hello
+  r.getd('pDate') => date type: 2015-07-16 17:03:04
+```
+
+clumsy code
+============
 So, all ugly code will be produced, as
 ```
 oracledb.getConnection(
