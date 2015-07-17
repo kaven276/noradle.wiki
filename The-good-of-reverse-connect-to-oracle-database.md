@@ -1,3 +1,5 @@
+注：目前 NORADLE 已经升级到 dispatcher 架构，client 通过 dispatcher 间接连接到数据库，oracle 从直接反向连接到客户端改为反向连接到 dispatcher。本文基于老版本 NORADLE的文章，但是大部分内容还有效，读者可以另行看其他专门介绍 dispatcher 架构的 wiki。
+  
   传统的数据库连接方式都是客户端主动连接数据库，然后管理一个数据库的连接池，但是 NodeJS 没有办法主动连接数据库，因为：
 
 1. 如果使用基于OCI的 javascript 封装，需要开发这个 driver，实际部署还需要在 NodeJS 所在服务器上安装 Oracle 客户端环境
