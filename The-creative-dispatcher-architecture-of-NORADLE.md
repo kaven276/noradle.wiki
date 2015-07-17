@@ -13,8 +13,37 @@ clients  ======>  dispatcher  <-----  oracle processes
 bootstrap
 ----------
 
-1. oracle processes call UTL_TCP to connect to dispatcher
-2. 
+1. oracle processes call UTL_TCP to connect to dispatcher, identified by oSlotID from 1
+2. dispatcher hold OSP connections, put their oSlotID to free list
+3. client connected to dispatcher
+4. dispatcher tell client its concurrency quota
+5. client hold virtual connections whose cSlotID from 1 up to its concurrency quota, put cSlotIDs to free list
+
+request/response normal flow
+----------------
+
+1. client is about to send a request
+2. client DBDriver found one free cSlotID from free list
+3. client send the request's frames with cSlotID set to above free cSlotID
+4. dispatcher accept frames from the client
+5. dispatcher found the head frame
+6. dispatcher get a free oSlotID from free list
+7. dispatcher bind the client's cSlotID with the oSlotID each other
+8. dispatcher found the remaining frames including the end frame
+9. dispatcher know the frames from the client with the same cSlotID belong to the same request
+10. dispatcher relay the frames to the OSP with the bound oSlotID
+11. OSP got frames a request, no other request's frame in the middle of them
+12. OSP send response frames to dispatcher with the request's cSlotID unchanged
+13. dispatcher know this OSP is bound with which client, and its cSlotID
+14. dispatcher relay the response frames to the bound client
+15. if dispatcher found the end frame of response, it will unbound (client,cSlotID) with (oSlotID) each other.
+so OSP identified by the released oSlotID can be recycled, avoid resource leakage.
+16. with the help of cSlotID in the response frame, client can direct the response frames to the corresponding request
+17. if client found response frame is a end frame, client will release the cSlotID back to freelist,
+so one concurrency quota will be recycled, avoid concurrency resource leakage.
+
+control frame
+==============
 
 features
 ==========
