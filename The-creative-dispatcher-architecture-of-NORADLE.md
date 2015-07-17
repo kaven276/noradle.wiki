@@ -1,4 +1,15 @@
+mechanism/design
+================
 
+static architecture
+--------------------
+
+```
+clients  ------>  dispatcher  <-----  oracle process
+                       ^
+                 monitor/console
+
+```
 
 features
 ==========
