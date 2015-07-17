@@ -5,11 +5,16 @@ static architecture
 --------------------
 
 ```
-clients  ------>  dispatcher  <-----  oracle process
-                       ^
+clients  ======>  dispatcher  <-----  oracle processes
+      (multiplexed)   ^
                  monitor/console
-
 ```
+
+bootstrap
+----------
+
+1. oracle processes call UTL_TCP to connect to dispatcher
+2. 
 
 features
 ==========
@@ -42,6 +47,16 @@ client's concurrent request send over a multiplexed TCP connection to dispatcher
 * TCP slow startup is avoided
 * OS resourced for network and file descriptor is minimized
 * control frame is supported (keep-alive, kill node, concurrency quota setting, ...)
+
+## single unified listening port
+
+dispatcher listen just only one port,
+different type of node will connect with type id in socket head,
+so dispatcher can distinguish them and treat them accordingly.
+OSPs, clients, monitors/consoles all connect to dispatcher's unified listening port.
+
+* network management is easy
+* support connect dispatcher by http tunnel, generally within the pure single http reverse proxy
 
 ## centralized statistics service
 
