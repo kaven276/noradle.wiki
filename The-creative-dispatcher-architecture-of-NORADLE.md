@@ -31,3 +31,10 @@ client's concurrent request send over a multiplexed TCP connection to dispatcher
 * TCP slow startup is avoided
 * OS resourced for network and file descriptor is minimized
 * control frame is supported (keep-alive, kill node, concurrency quota setting, ...)
+
+## centralized statistics service
+
+through runtime statistics is collected by dispatcher, client driver, OSP, 
+dispatcher can get all statistics from all types of node,
+so a monitor/console app can just connect to dispatcher to get all statistics,
+very convenient, no network setup/configuration overhead.
