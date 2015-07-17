@@ -10,6 +10,19 @@ clients  ======>  dispatcher  <-----  oracle processes
                  monitor/console
 ```
 
+design considerations
+---------------------
+
+* dispatcher should have only clear well defined, strictly constraint, minimum functions. 
+ Be stable through versions of NORADLE. So clients will not be affected by the change of dispatcher.
+* dispatcher must long time hold OSP's reverse connections
+* all client connected to dispatcher to communicate with oracle
+* dispatcher only act as a request/response frame relay worker, don't know any internal format of the frames
+* dispatcher communicate with client/OSP with control frames, support system management requirement
+* all OSPs should be max utilized by all clients
+* clients, OSPs, monitors/consoles connect to dispatcher with the only one port, make work easy
+* by all node connected to dispatcher, all statistics should be got by connect to dispatcher
+
 bootstrap
 ----------
 
