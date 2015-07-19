@@ -123,3 +123,16 @@ have the problem or TCP handshake / lazy startup TCP problems.
 so I decide not to use oracle native driver based mode to let node to connect to oracle.
 
 see my another wiki for UTL_TCP based node-to-oracle connectivity
+
+SQL should better be in PL/SQL stored procedure, not in clients or javascript code
+=================================================
+
+SQL in PL/SQL stored procedure got the following advantages over client side SQL:
+
+* develop in IDE like "plsql developer" or "SQL developer"
+* compile time check (syntax, right)
+* guaranteed SQL parameter binding, improve performance
+* execute on best prepared environment
+* easy integration with PL/SQL code than javascript
+
+But traditional native driver based mode lean to embed extrinsic SQL in javascript code reluctantly.
