@@ -1,4 +1,4 @@
-NORADLE db access protocol is similar to websocket protocol, in that:
+NORADLE db access protocol is similar to [websocket protocol](http://www.rfc-editor.org/rfc/rfc6455.txt), in that:
 
 * they all transfer messages
 * they all fragment messages
@@ -30,6 +30,13 @@ websocket protocol have text/binary data types, while NORADLE have no idea about
 But NORADLE's message is learned from HTTP protocol,
 a message must have header frame, end frame, may have body frames and session frame and error frame.
 A NORADLE message can not arbitrary fragmented like websocket protocol.
+
+A NORADLE request/response message can have these frame types
+* HEADER: only have name/value(s) pair
+* BODY: entity payload, can have more than one
+* SESSION: used to update session data in client, and resubmit for the request from the same browser session
+* END: stand for end of message
+* ERROR: only used in response, stand for any exception
 
 frame format
 ----------------------------
