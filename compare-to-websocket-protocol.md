@@ -21,7 +21,14 @@ NORADLE use cSlotID from 1 to its concurrency quota number to number each reques
 The concurrent requests/responses can have their frames interleaved on wire,
 not wait for each other to send complete message. 
 
-while websocket can interleave control messages in the fragments of a ongoing messages.
+while websocket can only interleave control messages in the fragments of a ongoing messages.
+Different messages from one direction must not interleave their fragments,
+and must send one by one.
+
+message exchange vs request/response model
+---------------------------------------
+
+NORADLE use request/response model while websocket protocol is just for basic message exchange.
 
 message type and frame type
 ----------------------------
