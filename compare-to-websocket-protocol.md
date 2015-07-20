@@ -62,3 +62,9 @@ since NORADLE is for server-to-server communication,
 they have no data mask to provide security.
 If security is required, 
 you can use any supporting stream layer like SSL/TSL to substitute the default direct TCP.
+
+leverage http intermedia
+------------------------
+
+You can make client connect to NORADLE dispatcher through http tunnel,
+while you can connect to websocket server through any supporting http proxy.
