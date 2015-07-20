@@ -37,6 +37,7 @@ websocket protocol have text/binary data types, while NORADLE have no idea about
 But NORADLE's message is learned from HTTP protocol,
 a message must have header frame, end frame, may have body frames and session frame and error frame.
 A NORADLE message can not arbitrary fragmented like websocket protocol.
+All frame types of a NORADLE message is different while all fragment type of a websocket message is same.
 
 A NORADLE request/response message can have these frame types
 * HEADER: only have name/value(s) pair
