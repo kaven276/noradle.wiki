@@ -1,4 +1,4 @@
-[node-oracledb](https://github.com/oracle/node-oracledb) Features
+[node-oracledb Features](http://www.oracle.com/technetwork/database/database-technologies/node_js/index.html) to be compared
 ========================
 
 * SQL and PL/SQL Execution
