@@ -25,6 +25,7 @@ parameter is much overhead
 
 when you have to code complex in bind, out bind, in out bind to call a stored procedure.
 
+example from [node-oracledb API doc](https://github.com/oracle/node-oracledb/blob/master/doc/api.md)
 ```
 ar bindvars = {
   i:  'Chris',  // default is type STRING and direction IN
