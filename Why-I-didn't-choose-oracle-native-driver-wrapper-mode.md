@@ -1,3 +1,10 @@
+traditional db access driver is very old
+==========================================================================
+oracle client/server communication protocol design is from old-time.
+1992 Oracle7 is released, 1997 Oracle8 is released.
+But now app level protocols are lean to be http protocol like,
+to achieve the versatility of features and are more simple.
+
 complex and error prone installation and configuration
 =======================================================
 
