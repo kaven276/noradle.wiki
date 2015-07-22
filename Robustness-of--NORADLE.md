@@ -57,3 +57,26 @@ dispatcher, OSP, monitor all have different type numbers,
 so dispatcher can identify peer node type and use single port to service connections from all peer types.
 A wrong type of client will likely not send the valid node type code in socket head,
 such avoid wrong types of client to connect to dispatcher.
+
+recover from socket error/fin
+-----------------------------
+
+
+timeout
+-----------
+
+NAT
+----------
+
+compensate error frame for every error in the cycle of request/response
+-----------------------------------------------------------------------
+
+
+avoid concurrent slot/path leakage
+-----------------------------------
+be cause the above feature,
+NORDLE will always 
+
+OSP quit to restart
+---------------------
+K_PMON will always keep a number of OSPs.
