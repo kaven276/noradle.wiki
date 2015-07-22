@@ -5,6 +5,8 @@ oracle client/server communication protocol design is from old-time.
 But now app level protocols are lean to be http protocol like,
 to achieve the versatility of features and are more simple.
 
+For reference[The Oracle Wire Protocol Driver](http://media.datadirect.com/download/docs/odbc/allodbc/index.html#page/userguide/rfi1363233878243.html#)
+
 complex and error prone installation and configuration
 =======================================================
 
