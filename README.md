@@ -63,6 +63,32 @@ Develop with NORADLE
 Write PL/SQL servlet code
 --------------------------
 
+The very basic demo that use `r.getc` to get request parameter, call `h.write` to print response body.
+
+```
+create or replace procedure show_user_name_b is
+  v user_tab%rowtype;
+begin
+  v.user_id := r.getc('uid');
+  select a.* into v from user_tab a where a.user_id = v.user_id;
+  h.content_type('text/plain');
+  h.header('x-'||v.user_id, v.user_name);
+  h.write('hello ' || v.user_name);
+end;
+```
+
+There some points to note:
+
+* use `table%rowtype` or `table.column%type` to define local variable(s) is very convenient and concise
+* parameter binding in SQL is direct and simple
+* use `r.getx` series API to get servlet input is relax and flexible versus PL/SQL procedure parameter binding
+* note there are no parameters in the PL/SQL stored procedure, input/output is like PHP way
+* you can call `h.write` to write response entity body
+* you can call `h.header(name,value)` to set any name-value pair in response header
+* you can call predefined h.header API like `h.content_type` to set particular name/value pair in response header
+
+see all [basic input/output API]() 
+
 Use NORADLE' basic API to access ORACLE
 ----------------------------------------
 
