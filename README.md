@@ -202,6 +202,46 @@ dbPool.findFree(env, db_selector, function(err, oraReq){
 Use NDBC API to access ORACLE
 -----------------------------
 
+through PL/SQL servlet can print arbitrary content to feed NDBC call,
+the most NDBC use is for fetch SQL result sets, so the example is for that.
+
+### The node javascript client who call in oracle plsql servlet
+```javascript
+var noradle = require('noradle');
+  , parse = Noradle.RSParser.rsParse
+  , dbPool = noradle.DBDriver.connect([9009], {
+    cid : 'test',
+    passwd : 'test'
+  })
+ , dbc = new noradle.NDBC(dbPool)
+;
+dbc.call(servlet, {limit : 8}, function(status, headers, page){
+  
+});
+```
+### The oracle plsql sevlet code who generate SQL result sets
+```plsql
+create or replace package body db_src_b is
+
+    procedure example is
+        cur sys_refcursor;
+        v1  varchar2(50) := 'psp.web';
+        v2  number := 123456;
+        v3  date := date '1976-10-26';
+    begin
+        open cur for
+            select a.object_name, a.subobject_name, a.object_type, a.created
+                from user_objects a
+             where rownum <= r.getn('limit', 8);
+        rs.print('test', cur);
+
+        open cur for
+            select v1 as name, v2 as val, v3 as ctime from dual;
+        rs.print('namevals', cur);
+    end;
+
+end db_src_b;
+```
 Use NORADLE's http handler to let PL/SQL stored procedure act solely as http servlet
 ------------------------------------------------------------------------------------
 
