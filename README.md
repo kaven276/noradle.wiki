@@ -27,11 +27,12 @@ the technical design principle of NORADLE
 * simple TCP based internal protocol to connect client to oracle, not over 
 [native db driver](https://github.com/kaven276/noradle/wiki/Why-I-didn't-choose-oracle-native-driver-wrapper-mode),
 but http like request/response mode
-* simple intuitive usage/API, simple internal supporting design, discard any dazed complex user/internal design
+* layered design from basic frame dispatcher to high layer http servlet container
 * not another db-driver only, but full duplex way integration between nodejs and oracle
+* simple intuitive usage/API, simple internal supporting design, discard any dazed complex user/internal design
 * encourage all SQL in db, all business logic code in db, with PL/SQL
 * with the support/leverage of nodejs, let PL/SQL alone, to support entire backend business logic
-* layered design from basic frame dispatcher to high layer http servlet container
+* easy learning curve, use PL/SQL solely for backend and PL/SQL+javascript for all, no other overhead language required
 * support critical production requirement, reliable robustness, performance, availability and scalability
 
 technical stack overview
@@ -209,9 +210,10 @@ Use NORADLE's http handler to let PL/SQL stored procedure act solely as http ser
 Advanced Features list
 =======================
 
-* hierachical resultsets support
 * server-side session store
+* hierachical resultsets support
 * converters
 * multiple character set support
+* PL/SQL DCO(direct call out) to nodejs service
 * RAC/DG for availability and scalability
 * server-side cache
