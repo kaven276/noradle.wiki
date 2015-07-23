@@ -82,16 +82,109 @@ There some points to note:
 * use `table%rowtype` or `table.column%type` to define local variable(s) is very convenient and concise
 * parameter binding in SQL is direct and simple
 * use `r.getx` series API to get servlet input is relax and flexible versus PL/SQL procedure parameter binding
-* note there are no parameters in the PL/SQL stored procedure, input/output is like PHP way
 * you can call `h.write` to write response entity body
 * you can call `h.header(name,value)` to set any name-value pair in response header
 * you can call predefined h.header API like `h.content_type` to set particular name/value pair in response header
 
 see all [basic input/output API]() 
 
-Use NORADLE' basic API to access ORACLE
+Note there are no parameters in the PL/SQL stored procedure,
+and no return value for output,
+NORADE doesn't respect PL/SQL procedure's IN/OUT/INOUT parameters and return value
+as ORACLE's mod_plsql servlet or [node-oracledb API doc](https://github.com/oracle/node-oracledb/blob/master/doc/api.md) does,
+NORADLE's input/output API is like PHP way,
+just get named request parameter value(s) and set response headers and write response body,
+it's more simple, relax, intuitive and flexible.
+
+create DBPool to connect to oracle through dispatcher
+-----------------------------------------------------
+
+see [dispatcher architecture](https://github.com/kaven276/noradle/wiki/The-creative-dispatcher-architecture-of-NORADLE) for background knowledge.
+
+### start dispatcher
+
+```
+listen_port=9009 client_config="filepath.js" dispatcher.js
+```
+
+* ENV variable **listen_port** set the port dispatcher is listening
+* ENV variable **client_config** set the path of client configuration file, is a js file like
+
+```
+module.exports = {
+  test: {
+    min_concurrency: 8,
+    max_concurrency: 5,
+    passwd: 'test'
+  }
+};
+```
+
+### let OSP to register to dispatcher
+
+log PSP user to oracle db, configure record of `server_control_t`,
+set a record like below.
+
+```
+CFG_ID	test_dispatcher
+GW_HOST	test.noradle.com
+GW_PORT	9009
+MIN_SERVERS	10
+MAX_REQUESTS	1000
+MAX_LIFETIME	+0000 00:10:00
+```
+
+when execute `exec k_pmon.run_job`, `MIN_SERVERS` number of OSPs are started and kept,
+all OSPs for `CFG_ID` _test_dispatcher_ will connect to _test.noradle.com:9009_ 
+as it's the listening address of dispatcher.
+when a OSP served `MAX_REQUESTS` number of requests,
+or running over `MAX_LIFETIME` timespan,
+OSP will quit safely and restarted again.
+
+### let client to connect to dispatcher
+
+```
+var noradle = require('noradle');
+var dbPool = noradle.DBDriver.connect([port, ip], {cid:"xxx", passwd:"xxx"});
+```
+
+* first parameter for noradle.DBDriver.connect is the same as node's socket.connect(),
+  id can be [port], [port,ip] or [path].
+* secondary parameter for noradle.DBDriver.connect is client's client id and password for dispatcher
+
+Use NORADLE' internal rudimentary API to access ORACLE
 ----------------------------------------
 
+it's like a node http request API with a db-driver like find free path to server beforehand.
+
+```javascript
+    dbPool.findFree(env, db_selector, function(err, oraReq){
+      if (err) {
+        // basically, there are no error for dbPool.findFree
+        console.error(err);
+        return;
+      }
+      oraReq
+        .init('DATA', '')
+        .addHeader('uid', 'kaven276')
+        .addHeaders({p1:1,p2:2}, 'h$')
+        .write(body)
+        .end(onResponse)
+        .on('error', onError)
+      ;
+      function onResponse(oraRes) {
+         console.log(oraRes.status, oraRes.headers);
+         oraRes.on('data', function(data){
+           ...
+         }
+         oraRes.on('end', function(){
+           ...
+         }
+      }
+      function onError(error){
+        ...
+      });
+```
 
 Use NDBC API to access ORACLE
 -----------------------------
