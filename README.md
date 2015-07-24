@@ -281,6 +281,7 @@ Note:
 * one resultset have one meta line and zero, one or more data lines each line for one record
 * columns/lines are separate not only with comma and linefeed, but with a hidden ACSII char together with separator
  so column content can safely have comma and linefeed.
+
 ### the output
 ```
 200
@@ -407,6 +408,7 @@ http.createServer(app).listen(port, function(){
 });
 ```
 
+use `function ReqBaseC(req)` to set [control headers](https://github.com/kaven276/noradle/wiki/oraReq-control-headers), particular required headers like **x$dbu**, **x$prog**.
 
 
 Advanced Features list
