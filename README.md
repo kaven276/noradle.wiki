@@ -203,19 +203,17 @@ Use NDBC API to access ORACLE
 -----------------------------
 
 through PL/SQL servlet can print arbitrary content to feed NDBC call,
-the most NDBC use is for fetch SQL result sets, so the example is for that.
+the most NDBC use is for fetch SQL 
+[result sets](https://github.com/kaven276/noradle/wiki/SQL-resultsets), 
+so the example is for that.
 
 ### The node javascript client who call in oracle plsql servlet
 ```javascript
-var noradle = require('noradle');
-  , parse = Noradle.RSParser.rsParse
-  , dbPool = noradle.DBDriver.connect([9009], {
-    cid : 'test',
-    passwd : 'test'
-  })
- , dbc = new noradle.NDBC(dbPool, {__parse : true})
-;
-dbc.call(servlet, {limit : 3}, function(status, headers, page){
+var noradle = require('noradle')
+  , dbPool = noradle.DBDriver.connect([9009], {cid : 'test', passwd : 'test'})
+  , dbc = new noradle.NDBC(dbPool, {__parse : true, 'x$dbu': 'demo'})
+  ;
+dbc.call('db_src_b.example', {limit : 3}, function(status, headers, page){
   if(status!==200) {
     ...
     return;
@@ -225,6 +223,15 @@ dbc.call(servlet, {limit : 3}, function(status, headers, page){
   console.log(page);
 });
 ```
+Note:
+* NDBC instance have dbPool as oracle access path supporting object as `(dbPool, {...`
+* NDBC have default parameter in second parameter as `{__parse : true, 'x$dbu': 'demo'}`
+* ndbc.call(stored_procedure_name, parameter, cb) will combine default parameter to make a PL/SQL servlet request
+* callback(status, headers, page) is just like http response
+* headers is name-value(s) pairs
+* page is Buffer, String or Object type as headers['content-type'] indicate
+* `__parse : true` will let noradle automatically convert certain response type to parsed javascript objects
+
 ### The oracle plsql sevlet code who generate SQL result sets
 ```plsql
 create or replace package body db_src_b is
@@ -235,6 +242,8 @@ create or replace package body db_src_b is
         v2  number := 123456;
         v3  date := date '1976-10-26';
     begin
+        h.content_type('text/resultsets');
+
         open cur for
             select a.object_name, a.subobject_name, a.object_type, a.created
                 from user_objects a
@@ -248,6 +257,30 @@ create or replace package body db_src_b is
 
 end db_src_b;
 ```
+Note:
+* `r.getn('limit', 8)` will get number type parameter `limit`, as js code, it's 3, and default to `8` if no this input
+* `h.content_type('text/resultsets');` specify the response content-type is result sets 
+ that can be converted to javascript object or JSON text
+* `rs.print(name, sys_refcursor)` will print SQL result and its meta data to condensed table format
+* `v1,v2,v3` is varchar2/number/date types, all scalar data can be printed out with `from dual` SQL
+
+### the data in transfer
+```
+[objects]
+OBJECT_NAME:1,SUBOBJECT_NAME:1,OBJECT_TYPE:1,CREATED:12
+TOOL,,TYPE,2015-04-20 16:38:39
+TOOL2,,TYPE,2015-04-20 16:38:39
+TERM_T,,TABLE,2015-04-20 16:38:45
+
+[namevals]
+NAME:1,VAL:2,CTIME:12,P1:1,P2:1,PNULL:1
+psp.web,123456,1976-10-26 00:00:00,value1,value2,
+```
+Note:
+* SQL resultsets is printed section by section
+* one resultset have one meta line and zero, one or more data lines each line for one record
+* columns/lines are separate not only with comma and linefeed, but with a hidden ACSII char together with separator
+ so column content can safely have comma and linefeed.
 ### the output
 ```
 200
@@ -293,10 +326,88 @@ end db_src_b;
           p2: 'value2',
           pnull: '' } ] } }
 ```
+Note:
+* the parsed final result is javascript object, each key stand for one result set
+* each result set have name, attrs(column meta data) array and rows array
+
 Use NORADLE's http handler to let PL/SQL stored procedure act solely as http servlet
 ------------------------------------------------------------------------------------
 
-* respect all http features as it make sense
+With noradle.handlerHTTP(req,res,next) as nodejs http handler,
+PL/SQL servlet can get all input http input including
+url sections, headers, cookies, request body,
+form submit parameters, file upload, ajax post ...
+
+PL/SQL servlet can set http status code, response headers and write response body for various text-based formats.
+Set response particular response header value will trigger certain noradle.handlerHTTP filter plugins include those below:
+* resultsets converter to JSON
+* template type/file to bind response data
+* convert post response with body to a 303 response and a 200 http get request to avoid repeated post
+* link dynamic generated css to `<link>' to second text/css request to avoid repeated css transfer
+* compute response content body digest, used in `content-md5` for validation and `ETag` for cache
+ (`h.etag_md5_on|h.etag_md5_off|h.content_md5_off|h.content_md5_on|h.content_md5_auto)
+* gzip transfer (`h.content_encoding_try_zip|h.content_encoding_auto|h.content_encoding_identity)
+
+or just specify http behavior directly:
+* specified status code other than default 200 (`h.status_line(304)`)
+* use file download with specified filename (`h.content_disposition_attachment|h.content_disposition_inline`)
+* specify content-type (`h.content_type('text/html','UTF-8')`)
+* print with specified character set
+* specify response language (`h.content_language('zh-CN')`)
+* redirect to another url (`h.redirect(url,[status])` or `h.gol(url,[status])`)
+* refresh itself or to other url (`h.refresh(seconds,[url])`)
+* chunked transfer (flush parts, work, flush another)
+* give ETag value (`h.etag(value)`)
+
+As you see in the above, NORADLE respect all http features as it make sense,
+it aim to full http protocol support as origin server role and as dynamic content service provider.
+For cache support, see [NORADLE cache](https://github.com/kaven276/noradle/wiki/caching).
+
+[**DEMO**](https://github.com/kaven276/noradle-demo) have completed range of demos
+for all aspect of NORADLE PL/SQL servlet for http.
+On line demo is [here](http://demo.noradle.com/demo), source code link is provided on most of pages.
+
+### set up nodejs http server who mount noradle.handlerHTTP
+
+```
+var cfg = require('./cfg.js')
+  , http = require('http')
+  , noradle = require('noradle')
+  , harp = require('harp')
+  , connect = require('connect')
+  , app = connect.createServer()
+  , dbPool = noradle.DBDriver.connect([9009], {cid: 'test', passwd: 'test'})
+  ;
+
+function ReqBaseC(req){
+  this.y$static = y$static;
+  // you custom oraReq headers set here
+  // set x$dbu,x$prog to specify which stored procedure to execute
+  // for complete set of control headers, see doc
+}
+
+app.use(noradle.handlerHTTP(dbPool, ReqBaseC, {
+  static_url: '<the url prefix to static asset>',
+  upload_dir: '<the root path for store uploaded files>'
+}));
+
+app.use('<static url root>', connect.static(cfg.static_root, {
+    maxAge: 24*60*60*1000,
+    redirect: false
+}));
+
+app.use(y$static, harp.mount(cfg.static_root));
+
+/**
+ * start a combined http server, which inlucde
+ * plsql servlet, static file, harp compiler
+ */
+http.createServer(app).listen(port, function(){
+  console.log('http server is listening at ' + port);
+});
+```
+
+
 
 Advanced Features list
 =======================
