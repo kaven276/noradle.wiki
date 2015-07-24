@@ -213,10 +213,16 @@ var noradle = require('noradle');
     cid : 'test',
     passwd : 'test'
   })
- , dbc = new noradle.NDBC(dbPool)
+ , dbc = new noradle.NDBC(dbPool, {__parse : true})
 ;
-dbc.call(servlet, {limit : 8}, function(status, headers, page){
-  
+dbc.call(servlet, {limit : 3}, function(status, headers, page){
+  if(status!==200) {
+    ...
+    return;
+  }
+  console.log(status);
+  console.log(headers);
+  console.log(page);
 });
 ```
 ### The oracle plsql sevlet code who generate SQL result sets
@@ -241,6 +247,51 @@ create or replace package body db_src_b is
     end;
 
 end db_src_b;
+```
+### the output
+```
+200
+{ Date: 'Fri, 24 Jul 2015 00:55:46 GMT',
+  'Content-Encoding': '?',
+  'Content-Length': '649',
+  'Content-Type': 'text/resultsets; charset=UTF-8',
+  'x-pw-timespan': '40 / 40 ms' }
+{ objects: 
+   { name: 'objects',
+     attrs: 
+      [ { name: 'object_name', dataType: 1 },
+        { name: 'subobject_name', dataType: 1 },
+        { name: 'object_type', dataType: 1 },
+        { name: 'created', dataType: 12 } ],
+     rows: 
+      [ { object_name: 'TOOL',
+          subobject_name: '',
+          object_type: 'TYPE',
+          created: '2015-04-20 16:38:39' },
+        { object_name: 'TOOL2',
+          subobject_name: '',
+          object_type: 'TYPE',
+          created: '2015-04-20 16:38:39' },
+        { object_name: 'TERM_T',
+          subobject_name: '',
+          object_type: 'TABLE',
+          created: '2015-04-20 16:38:45' } ] },
+  namevals: 
+   { name: 'namevals',
+     attrs: 
+      [ { name: 'name', dataType: 1 },
+        { name: 'val', dataType: 2 },
+        { name: 'ctime', dataType: 12 },
+        { name: 'p1', dataType: 1 },
+        { name: 'p2', dataType: 1 },
+        { name: 'pnull', dataType: 1 } ],
+     rows: 
+      [ { name: 'psp.web',
+          val: 123456,
+          ctime: '1976-10-26 00:00:00',
+          p1: 'value1',
+          p2: 'value2',
+          pnull: '' } ] } }
 ```
 Use NORADLE's http handler to let PL/SQL stored procedure act solely as http servlet
 ------------------------------------------------------------------------------------
