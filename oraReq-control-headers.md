@@ -1,3 +1,7 @@
+oraReq headers is name/value(s) pairs,
+just like [CGI](http://www.ietf.org/rfc/rfc3875) and [fast-cgi](http://www.fastcgi.com/) 
+name/value pairs send to servlet.
+
 execution headers
 ==================
 
