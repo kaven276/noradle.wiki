@@ -366,7 +366,7 @@ For cache support, see [NORADLE cache](https://github.com/kaven276/noradle/wiki/
 
 [**DEMO**](https://github.com/kaven276/noradle-demo) have completed range of demos
 for all aspect of NORADLE PL/SQL servlet for http.
-On line demo is [here](http://demo.noradle.com/demo), source code link is provided on most of pages.
+Online demo is [here](http://demo.noradle.com/demo), source code link is provided on most pages.
 
 ### set up nodejs http server who mount noradle.handlerHTTP
 
