@@ -10,7 +10,15 @@ but noradle doesn't support a direct way to run a http server.
 map http/oracle request info
 =============================
 
-see <>
+see <https://github.com/kaven276/noradle/wiki/oraReq-control-headers>
+
+response filters
+=================
+
+* resultsets to object/JSON
+* content-md5
+* auto ETag using md5 for response body
+* gzip/deflate compression
 
 configuration
 =========================
