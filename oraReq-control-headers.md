@@ -9,9 +9,90 @@ Suppose a request like this is got.
 
 GET http://demo.noradle.com:80/gid1/demo/db_src_b.example/resultsets?p1=1&p2=2
 
+How noradle.handlerHTTP set oraReq.headers？
+============================================
+
+`noradle.handlerHTTP(dbPool [, OraReqHeadersConstructor] [, options])`   
+will return a http handler
+(constructor function, format like `function(req, res, next)`)
+
+when a http request is route to noradle.handlerHTTP,
+noradle will call its default internal OraReqHeadersConstructor,
+(format like `function(req)`
+it will recognize URL as this format 
+`http(s)//dns:port//db_user/package.procedure/sub_path?query_string`,
+if your http service use other url patten,
+you must implement your own OraReqHeadersConstructor.
+
+for example:
+```
+function OraHeaders(req) {
+  // set custom name/value(s) pairs, normally derived from req
+  this.x$xxx = req.xxx;
+  // set done=true will bypass the noradle default oraReq headers setting process
+  this.done = true
+  // set done=false will call default header setter, and override it with this custom name/value(s)
+  this.done = false
+}
+```
+
+you can reference noradle internal default header setter at [here](https://github.com/kaven276/noradle/blob/master/lib/ReqBase.js),
+how noradle set db request headers from http request can be learn from this source code.
 
 execution headers
 ==================
+
+introduction
+-------------
+as a http servlet engine, noradle defined a set of db request headers(name/value(s) pairs),
+some of them will directly affect servlet execution
+while others will only provide parsed http request information.
+
+noradle provide `r.` APIs to get these predefined headers, see the table at next section
+
+r.xxx mapping to oraReq headers
+--------------------------------
+
+* r.dbu: x$dbu
+* r.prog: x$prog
+* r.pack: x$pack
+* r.proc: x$proc
+* r.method: u$method
+* r.protocol: u$protocol
+* r.dns: u$dns
+* r.sdns: u$sdns
+* r.pdns: u$pdns
+* r.host: h$host or u$hostname[:u$port]
+* r.hostname: u$hostname
+* r.port(pls_integer): u$port
+* r.url: u$url
+* r.pathname: u$pathname
+* r.dir: u$dir
+* r.subpath: u$spath
+* r.qstr: u$qstr
+* r.msid: u$msid
+* r.bsid: u$bsid
+* r.referer: h$referer
+* r.ua: h$user-agent
+* r.client_addr: a$caddr
+* r.client_port: a$cport
+* r.server_family: a$sfami
+* r.server_addr: a$saddr
+* r.server_port: a$sport
+* r.user: derived from h$authorization
+* r.pass: derived from h$authorization
+
+header prefix classification
+----------------------------
+
+* u$xxx: url parts extracted from request line(and headers.host), such as dir, spath...
+* h$headerName: http req.headers, but cookies removed
+* c$cookieName: http request cookies
+* x$xxx: execution target, which db user, which procedure to execute as servlet
+* y$xxx: additional or auxiliary execution environment 
+* a$xxx: client/server address info 
+* i$xxx: identities like i$gid
+
 
 x$dbu, x$prog, x$pack, x$proc
 -----------------------------
