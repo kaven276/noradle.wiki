@@ -66,7 +66,7 @@ Write PL/SQL servlet code
 
 The very basic demo that use `r.getc` to get request parameter, call `h.write` to print response body.
 
-```
+```plsql
 create or replace procedure show_user_name_b is
   v user_tab%rowtype;
 begin
@@ -87,6 +87,7 @@ There some points to note:
 * you can call `h.header(name,value)` to set any name-value pair in response header
 * you can call predefined h.header API like `h.content_type` to set particular name/value pair in response header
 
+see [PL/SQL dev guide](http://oradoc.noradle.com/appdev.112/e10472/toc.htm)  
 see all [basic input/output API]() 
 
 Note there are no parameters in the PL/SQL stored procedure,
