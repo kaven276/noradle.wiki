@@ -6,7 +6,7 @@ What's NORADLE, what's the word mean?
 NORADLE is the two words NODE and ORACLE combined,
 imply NORADLE is for integration between NODE and ORACLE.
 
-Nodejs ecosystem is thriving, while ORACLE is old brand and have largest share on DB market.
+Nodejs ecosystem is thriving, while ORACLE is a great old brand and have largest share on DB market.
 Nodejs lead to purely whole javascript web stack, bring great simplicity and creativity 
 against the old traditional multi-languages stacks as J2EE, PHP.
 ORACLE database is often the first and only choice for mission critical and enterprise information systems.
@@ -18,16 +18,16 @@ and the best database **oracle**.That' why NORADLE is brought to world by me.
 
 the application scene of NORADLE
 --------------------------------
-* as nodejs-to-oracle access driver like JDBC, NORADLE call it NDBC
+* as a nodejs-to-oracle access driver like JDBC, NORADLE call it NDBC
 * use solely PL/SQL stored procedure to executing as http servlet without any other language including javascript
 * let PL/SQL code to send message or call to nodejs service, extending PL/SQL's ability
 
-the technical design principle of NORADLE
+the technical design principles of NORADLE
 ------------------------------- 
 * simple TCP based internal protocol to connect client to oracle, not over 
 [native db driver](https://github.com/kaven276/noradle/wiki/Why-I-didn't-choose-oracle-native-driver-wrapper-mode),
-but http like request/response mode
-* layered design from basic frame dispatcher to high layer http servlet container
+favor http like request/response mode
+* layered tech stack design from basic frame dispatcher to high layer http servlet container
 * not another db-driver only, but full duplex way integration between nodejs and oracle
 * simple intuitive usage/API, simple internal supporting design, discard any dazed complex user/internal design
 * encourage all SQL in db, all business logic code in db, with PL/SQL
@@ -105,18 +105,23 @@ see [dispatcher architecture](https://github.com/kaven276/noradle/wiki/The-creat
 ### start dispatcher
 
 ```
-listen_port=9009 client_config="filepath.js" dispatcher.js
+listen_port=1522 client_config="filepath.js" noradle-dispatcher
+or
+noradle-dispatcher [listen_port:=1522] [client_config]
 ```
 
 * ENV variable **listen_port** set the port dispatcher is listening
 * ENV variable **client_config** set the path of client configuration file, is a js file like
 
+note: cmd argument have higher priority over named ENV variable
+
+**client_config**'s content is like below, it's also the default configuration if this parameter is not set
 ```
 module.exports = {
-  test: {
-    min_concurrency: 8,
-    max_concurrency: 5,
-    passwd: 'test'
+  demo: {
+    min_concurrency: 3,
+    max_concurrency: 3,
+    passwd: 'demo'
   }
 };
 ```
@@ -141,6 +146,14 @@ as it's the listening address of dispatcher.
 when a OSP served `MAX_REQUESTS` number of requests,
 or running over `MAX_LIFETIME` timespan,
 OSP will quit safely and restarted again.
+
+run `exec k_pmon.stop` will stop all OSPs for all `server_control_t` config.
+
+run `exec kill([cfgId] [,slotId])` can quit all or part of OSPs.
+
+* `exec kill` with no parameter will let all OSPs to quit
+* `exec kill(cfgId)` will let all OSPs with the specified cfgId to quit
+* `exec kIll(cfgId,slotId)` will let a OSP with specified cfgId and slotId to quit
 
 ### let client to connect to dispatcher
 
