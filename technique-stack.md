@@ -1,6 +1,6 @@
 brief graph
 ============
- 
+```
    ++++++++++++++++++++++++++++++++++++++++++++++++++++
     +                        | tag/resultsets printing +
     +------------------------+-------------------------+
@@ -14,7 +14,7 @@ brief graph
     +  basic communication layer   
     + (direct TCP/UNIX socket or through HTTP tunnel)  
     ++++++++++++++++++++++++++++++++++++++++++++++++++++  
-
+```
 from basic to higher API
 =========================
 
@@ -45,3 +45,26 @@ for http servlet
 * file upload support
 * session support
 * custom request to oraReq headers mapping support
+
+node functional
+================
+
+performance
+------------
+* hprof based
+* ORACLE ASSM based
+
+scalability
+-----------
+* RAC/DG cluster support
+* noradle.handlerHTTP cluster by session cookie id cluster
+* DCO service cluster support
+
+monitor/console
+---------------
+* dnode based state monitor
+
+caching support
+---------------
+* basic http lmt/etag to response 304 support
+* server-side cache support
