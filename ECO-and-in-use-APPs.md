@@ -37,3 +37,17 @@ architecture: bootstrap + knockout + noradle
 see http://realname.unidialbook.com/ (需要账号密码)
 企号通的扩展应用，直接利用企号通的用户管理和认证。  
 architecture: bootstrap + angularjs + noradle
+
+Wanted projects
+=================
+
+* db objects explorer/editor
+* pl/sql developer (web edition)
+* pl/sql servlet performance analyzer viewer
+* object-relation design demo
+* cloud service
+* server-side cache (nodejs based)
+* realtime logminer viewer
+* attr/tagp print API
+* 火车票售票系统：支持排队、见票锁定、实时刷新功能
+
