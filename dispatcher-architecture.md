@@ -13,6 +13,16 @@ So problem arrives, as below.
 * only support static concurrency quota, some client may be assigned more oracle server processes but be idle
  while other clients may 100% utilize its small amount of assigned oracle server processes but have a large waiting request queue.
 
+so forward connection(compared to reverse connection) for client is required.
+
+* 可以更快的连接到数据库，因为数据库到 in-hub 一直处于连接状态
+* 支持从私网连接到公网上的数据库
+* 支持一次性连接使用断开的程序快速从任何地点连接到库，比如cm工具，IDE
+* 支持大量的作为 callout 请求接受节点，不用配置大量反向连接记录
+* 允许通过 http tunnel 代理接入 noradle 服务
+* 让服务器端不断的间隔尝试连接客户端不是太好
+
+
 basics of dispatcher architecture
 ==================================
 
