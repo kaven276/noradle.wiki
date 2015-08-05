@@ -12,6 +12,15 @@ map http/oracle request info
 
 see <https://github.com/kaven276/noradle/wiki/oraReq-control-headers>
 
+form submit info
+----------------
+
+html form submit request with get method or post method that has content-type in 'application/x-www-form-urlencoded', 'multipart/form-data' will be automatically parsed into oraReq name/value(s) pairs by noradle.handlerHTTP.  
+
+ajax post with 'application/json' content-type will be parsed into oraReq name/value(s) by default unless http header "post_json" is received.
+
+If a form parameter name used both in URL and post entity, the URL part is override by post body part.
+
 response filters
 =================
 
