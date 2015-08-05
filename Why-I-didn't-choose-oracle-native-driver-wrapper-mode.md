@@ -1,3 +1,10 @@
+who use native driver?
+======================
+
+* node-oracle: [github](https://github.com/joeferner/node-oracle), [npm](https://www.npmjs.com/package/oracle )
+* node_plsql: [github](https://github.com/doberkofler/node_plsql), [npm](https://www.npmjs.com/package/node_plsql)
+* [oracle nodejs](http://www.oracle.com/technetwork/database/database-technologies/node_js/index.html)
+
 traditional db access driver is very old
 ==========================================================================
 oracle client/server communication protocol design is from old-time.
