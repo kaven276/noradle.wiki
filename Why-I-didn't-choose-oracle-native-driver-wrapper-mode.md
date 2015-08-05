@@ -151,3 +151,11 @@ SQL in PL/SQL stored procedure got the following advantages over client side SQL
 * easy integration with PL/SQL code than javascript
 
 But traditional native driver based mode lean to embed extrinsic SQL in javascript code reluctantly.
+
+简单总结
+========
+
+1. 安装更简单，no（python,C++compiler,oracle instance client,env,symlinks,libaio,tnsnames.ora）
+2. 没有connect的代码，不用检查是否是connect状态，直接调用 ndbc.call 就可以
+3. beautiful code
+4. data type simpler
