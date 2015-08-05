@@ -15,6 +15,7 @@ But so sorry, there are no trustable and simple software that can integrate
 between the best network/middleware app technique stack **nodejs** 
 and the best database **oracle**.That' why NORADLE is brought to world by me.
 
+NORADLE will be the most concise solution for single page applications, web sites, hybrids, or public HTTP APIs(REST) services for oracle based projects.
 
 the application scene of NORADLE
 --------------------------------
