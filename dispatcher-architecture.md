@@ -40,6 +40,14 @@ clients  ->   dispatcher  <- oracle server processes
 3. oracle clients connect to dispatcher for only one TCP socket, multiplex concurrent requests on the only one socket
 4. dispatcher monitor/console connect to dispatcher to get noradle status information and show by http or command line
 
+dispatcher design considerations
+-----------------------
+* transparent frame/multiplex, ignorant about frame semantic
+* support control frame with noradle data frame
+* while serve many clients, it must be simple defined purpose, very stable, no like to change/add in future
+* control concurrency quota for clients according to configuration, real load and available process resource
+* support monitor/console ([dnode](https://github.com/substack/dnode) based), provide service
+
 The mechanism for request/response flow
 ----------------------------------------
 
