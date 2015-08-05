@@ -7,6 +7,8 @@ J2EE
 * 和node比，较为僵硬的命名空间管理和模块化支持。
 * 可悲的连接池。
 * java 语言的复杂性，非常啰嗦，不精练
+* 客户端的Java从未景气过，但服务器端JavaScript却杀了回来
+* J2EE最初的卖点EJB过于复杂以致消声觅迹，体现了JAVA架构的过度设计。
 
 但是NORADLE吸收了其filter功能，能够指定主 PL/SQL servlet 前后执行什么。
 
@@ -19,4 +21,3 @@ PHP
 * 缺少面向对象的支持，高版本做了补充，像是打了补丁。
 
 但是NORADLE吸收了PHP获取各种http请求相关参数的简便API，即 r.getx API.
-
