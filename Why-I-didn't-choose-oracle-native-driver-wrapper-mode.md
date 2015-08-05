@@ -114,6 +114,11 @@ oracledb.getConnection(
 performance is bad
 ===================
 
+overhead of c binding 的 marshal/unmarshal
+------------------------------------------
+大量且需要频繁通过 C Binding 调用 C library 的情况。这种场景下，往返参数的 Marshal/Unmarshal 的成本可能会大于 C Library 带来的性能提升。
+see <http://developer.51cto.com/art/201403/431699.htm> for reference.
+
 Statement Caching is required
 -----------------------------
 
