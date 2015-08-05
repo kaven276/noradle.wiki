@@ -51,3 +51,16 @@ Wanted projects
 * attr/tagp print API
 * 火车票售票系统：支持排队、见票锁定、实时刷新功能
 
+mongoose/MEAN
+--------------
+
+It should be a API like mongoose to access oracle based on noradle.
+
+MEAN (mongoose+express+angular+nodejs)  
+->  
+OEAN (Oracle + express + angular + nodejs)
+
+and some other integration
+
+* socket.io -> noradle
+* dnode -> noradle
