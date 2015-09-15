@@ -1,0 +1,235 @@
+background
+============
+
+reason for SQL resultsets
+-------------------------
+NORADLE 已经有了绑定数据输出 html/xml 页面的简洁 API，
+但是web应用发展的趋势是服务端只提供数据和处理数据，
+和UI相关的逻辑都放到浏览器端处理，
+同时，浏览器外的客户端包括服务器程序也会需要web数据服务，
+因此，NORADLE 需要提供专门的数据输出服务，
+可以调用简洁的API将 SQL result set 输出。
+
+technique
+==========
+
+print sys_refcursor
+-------------------
+
+要将一个 SQL query 的结果输出，只要调用 rs.print(name, sys_refcursor) 或 rs.print(sys_refcursor)。
+
+meta data
+----------
+NORADLE 数据输出服务不仅仅是输出数据本身，
+也同时输出数据的 meta data，
+该 meta data 来自于 dbms_sql 对 sys_refcursor 中 SQL query 的字段分析，
+包括了各个字段的名称和类型。
+
+safe resultsets format
+-----------------
+
+### 安全的分隔符选择
+
+输出 result sets 时，使用什么字符或字符代表行分割和列分割非常重要。
+考虑到不能是输出中字段名称、类型名称、数据记录字段值中出现的。
+同时又要在文本编辑器、excel等表格编辑器中直接查看。
+因此选择一个不可见字符加标准的换行符和加标准的逗号作为记录分割符(也是换行符)和字段分隔符。
+这样响应结果既能分割安全，又不影响直接查看。具体如下：
+
+* "\x1E\n" 记录分隔符   代表原来的行分割
+* "\x1F", 单元分隔符   代表原来的都好列分隔符
+
+### 数据类型的直接转换
+
+对于结果集各字段的输出值根据对应字段类型，
+在 javascript 客户端还原为源类型。
+目前看，主要就是数字类型的，
+如果是整型，使用 parseInt，
+如果是小数，使用 parseFloat。
+对于字段类型为 number,binary_float,binary_double的数据项，
+parse 时直接使用 parseFloat 转换成 javascript number 类型。
+
+各个类型对应的类型代码如下，可查看 rss.name.attrs[n].dataType.
+```
+varchar2 1
+number(int) 2
+date 12
+char 96
+binary_float 100
+binary_double 101
+raw 23
+```
+
+
+scalar variables
+-----------------
+
+可以通过 open c for select p1 as n1, p2 as n2, .... from dual;
+然后将其带入 rs.print(c) 来输出 scalar 数据，并为每项数据命名。
+
+hierachical data print
+----------------------
+
+example
+------------
+
+1) print with default name
+
+* $DATA if not in REST url request
+* $OBJECTS if a REST url for object collection
+* $OBJECT if a REST url for single object
+
+```plsql
+create or replace package body team_player_h is
+
+	procedure query is
+		cur sys_refcursor;
+	begin
+		open cur for
+			select a.* from team_player_t a where a.tid = r.getn('i$team');
+		rs.print(cur);
+	end;
+...
+end team_player_h;
+```
+
+2) more complex example
+
+* use rs.print(name, sys_refcursor) to name each SQL query result set
+* print multiple SQL query result sets with each name
+* print scalar variable/value by "select from dual" as sys_refcursor
+* call rs.use_remarks and print line start with "#" as comment, that will be bypassed for parse
+* call any cache API like "h.etag_md5_on" to enable response cache to improve performance
+
+```javascript
+create or replace package body db_src_b is
+
+	procedure example is
+		cur sys_refcursor;
+		v1  varchar2(50) := 'psp.web';
+		v2  number := 123456;
+		v3  date := date '1976-10-26';
+	begin
+		h.etag_md5_on;
+		rs.use_remarks;
+		h.line('# a stardard psp.web result sets example page');
+		h.line('# It can be used in browser or NodeJS');
+		h.line('# You can use some standard parser or write your own ' ||
+					 'parsers to convert the raw resultsets to javascript data object');
+		h.line('# see PL/SQL source at ' || r.dir_full || '/src_b.proc/' || r.prog);
+	
+		open cur for
+			select a.object_name, a.subobject_name, a.object_type, a.created
+				from user_objects a
+			 where rownum <= r.getn('limit', 8);
+		rs.print('objects', cur);
+	
+		open cur for
+			select v1 as name, v2 as val, v3 as ctime, r.getc('param1') p1, r.getc('param2') p2, r.getc('__parse') pnull
+				from dual;
+		rs.print('namevals', cur);
+	end;
+
+end db_src_b;
+```
+
+raw output
+```text
+# a stardard psp.web result sets example page
+# It can be used in browser or NodeJS
+# You can use some standard parser or write your own parsers to convert the raw resultsets to javascript data object
+# see PL/SQL source at http://localhost:8889/demo1//src_b.proc/db_src_b.example
+
+[objects]
+OBJECT_NAME:1,SUBOBJECT_NAME:1,OBJECT_TYPE:1,CREATED:12
+TOOL,,TYPE,2015-04-20 16:38:39
+TOOL2,,TYPE,2015-04-20 16:38:39
+TERM_T,,TABLE,2015-04-20 16:38:45
+USER_T,,TABLE,2015-04-20 16:38:45
+EMP_T,,TABLE,2015-04-20 16:38:46
+PASSWD_HIS_T,,TABLE,2015-04-20 16:38:46
+PK_TERM,,INDEX,2015-04-20 16:39:46
+PK_USER,,INDEX,2015-04-20 16:39:46
+
+[namevals]
+NAME:1,VAL:2,CTIME:12,P1:1,P2:1,PNULL:1
+psp.web,123456,1976-10-26 00:00:00,,,
+```
+
+converted javascript object graph:
+```
+{ objects: 
+   { name: 'objects',
+     attrs: 
+      [ { name: 'object_name', dataType: 1 },
+        { name: 'subobject_name', dataType: 1 },
+        { name: 'object_type', dataType: 1 },
+        { name: 'created', dataType: 12 } ],
+     rows: 
+      [ { object_name: 'TOOL',
+          subobject_name: '',
+          object_type: 'TYPE',
+          created: '2015-04-20 16:38:39' },
+        { object_name: 'TOOL2',
+          subobject_name: '',
+          object_type: 'TYPE',
+          created: '2015-04-20 16:38:39' },
+        { object_name: 'TERM_T',
+          subobject_name: '',
+          object_type: 'TABLE',
+          created: '2015-04-20 16:38:45' },
+        { object_name: 'USER_T',
+          subobject_name: '',
+          object_type: 'TABLE',
+          created: '2015-04-20 16:38:45' },
+        { object_name: 'EMP_T',
+          subobject_name: '',
+          object_type: 'TABLE',
+          created: '2015-04-20 16:38:46' },
+        { object_name: 'PASSWD_HIS_T',
+          subobject_name: '',
+          object_type: 'TABLE',
+          created: '2015-04-20 16:38:46' },
+        { object_name: 'PK_TERM',
+          subobject_name: '',
+          object_type: 'INDEX',
+          created: '2015-04-20 16:39:46' },
+        { object_name: 'PK_USER',
+          subobject_name: '',
+          object_type: 'INDEX',
+          created: '2015-04-20 16:39:46' } ] },
+  namevals: 
+   { name: 'namevals',
+     attrs: 
+      [ { name: 'name', dataType: 1 },
+        { name: 'val', dataType: 2 },
+        { name: 'ctime', dataType: 12 },
+        { name: 'p1', dataType: 1 },
+        { name: 'p2', dataType: 1 },
+        { name: 'pnull', dataType: 1 } ],
+     rows: 
+      [ { name: 'psp.web',
+          val: 123456,
+          ctime: '1976-10-26 00:00:00',
+          p1: '',
+          p2: '',
+          pnull: '' } ] } }
+```
+
+Todo & Plan
+============
+
+## 对 JSON/JSONP 数据输出的支持
+
+* 系统在原有支持 JSON 转换的基础上，新增支持 JSONP 请求，从而可以为不同DNS的网站提供跨域数据服务
+* 增加专门的API h.convert_json(callback)，如果指定 callback则自动按JSONP处理，如果没有，则查看请求中是否有callback参数，若有自动按JSONP处理，否则按JSON处理
+* 原先应用代码自己指定mime-type,_convert 标志的麻烦全都免除了
+* (计划) 根据客户端 accept-type 自动选择是输出原始resultsets数据还是转换成JSON后的数据
+* (计划）使用 rs API 的 servlet 自动指定 mime-type 为 resultsets 格式，无需应用手工指定
+* （计划）设计 angular.js 的 $http resultset converter，能自动的将原始resultsets格式(压缩度高)转换成浏览器端的javascript数据对象。这样可以将服务器端的转换处理负担分散转移到终端(nodejs不适合处理大量计算，只用来做少量的网络处理调度才合适)。
+* （计划）设计 angular.js 的 json 请求 converter，将请求体重的json转换为方便noradle解析吸收的格式，从而将一部分服务器端CPU密集型处理分散到客户端
+*（计划）设计将 REST 服务映射到存储过程，并很好地支持 convention over configuration。此举在于可以更好的利用各种客户端框架特别是浏览器端JS库中对消费 REST 服务的良好支持，使得开发工作更轻松简单。
+
+## 响应数据支持带入模板后再返回客户端
+* 本周实现了指示API的设计实现，h.convert_json_template(template,engine=>null)
+* （计划）再规划input/output converter架构，实际支持基于consolidate(模板引擎汇合器)的转换 
