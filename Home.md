@@ -10,3 +10,5 @@ Welcome to the noradle wiki!
 
 [noradle data service](./noradle-data-service)
 
+[noradle html/xml service](./print-API)
+
