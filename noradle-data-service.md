@@ -10,6 +10,18 @@ NORADLE 已经有了绑定数据输出 html/xml 页面的简洁 API，
 因此，NORADLE 需要提供专门的数据输出服务，
 可以调用简洁的API将 SQL result set 输出。
 
+features
+---------
+* print sys_refcursor(sql query) result sets to compact raw format with metadata
+* in server(noradle node http handler), client(browser), convert resultsets to javascript with meta data
+* raw format is human readable, and reliable section/record/column separated, and very compact
+* parent/child table data can print multiple resultsets with meta data about their relation, noradle parse can join then as hierachical data
+* noradle can recognize restful URL, mapping to plsql package/procedure, put parameters for r.getx to retrieve
+* for restful request, trim parse js object to object array or single object as restful service required
+* can assign any consolidate supported template with parsed result data, do server-side render
+* support ajax/jsonp based request both
+* enhance browser-side parsing by providing support base/jQuery/angular files, support AMD loading
+
 technique
 ==========
 
