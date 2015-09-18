@@ -142,17 +142,12 @@ raw output
 TID:2,MID:2,NAME:1,NICK:1,NUM:2,TELE:1,BIRTH:12,POS:1,X:2,Y:2
 0,7,陈添翼,添翼,7,,,,313,479
 0,8,张祝,大树,8,,,,885,307
-0,9,金波,Inzaghi,9,,,,11,278
-0,11,付学军,老付,11,,,,6,453
-0,12,顾若正,跑,12,,,,6,546
-0,13,葛洋,,13,,,,615,432
-0,18,代猛,Diamond,18,,,,12,189
-0,19,陈珂炜,Kevin,19,,,,395,86
-0,26,黄帆,国米,26,,,,731,104
-0,5,李勇,安德范,5,15620001781,1976-10-26 00:00:00,后腰,618,583
-0,10,晓璐,,10,,,后腰,613,276
-0,1,唐茂强,唐导,1,,,右边锋,881,459
-0,6,张晓雷,战士,6,,,后腰,8,364
+
+```
+
+javascript object converted (for rest request, require objects)
+```json
+[  {    "tid": 0,    "mid": 7,    "name": "陈添翼",    "nick": "添翼",    "num": 7,    "tele": "",    "birth": "",    "pos": "",    "x": 313,    "y": 479  },  {    "tid": 0,    "mid": 8,    "name": "张祝",    "nick": "大树",    "num": 8,    "tele": "",    "birth": "",    "pos": "",    "x": 885,    "y": 307  }]
 
 ```
 
@@ -413,8 +408,11 @@ JSONP 请求支持 RAW 响应
 
 
 
-响应数据支持带入模板后再返回客户端
+
+templating integration
 =====================================
+
+响应数据支持带入模板后再返回客户端。
 
 Noradle servlet 生成的 resultsets 可以被解析成 javascript 对象，
 这些 javascript 对象数据可以被带入到各种 [consolidate](https://github.com/tj/consolidate.js/) 支持的模板中，
@@ -458,11 +456,37 @@ cfg.template_dir 指定了模板文件保存的基础目录，template 参数指
 ```
 
 test.jade
-```jade
+```text
 doctype htmlhtml  body    table(rules="all")      caption        a(href="http://jade-lang.com/",target="jade") learn jade        | |        a(href="./template/test.jade") template source      tbody        each o in objects.rows          tr            td= o.object_name            td= o.subobject_name            td= o.object_type            td= o.created
 
 ```
-查看 noradle-demo 中的 db_src_b.example。
+
+test.hlb
+```
+<html>
+<body>
+<table rules="all">
+  <caption>
+    <a href="http://handlebarsjs.com/" target="handlebars">learn handlebars</a>
+    |
+    <a href="./template/test.hbs">template source</a>
+  </caption>
+  <tbody>
+  {{#objects.rows}}
+    <tr>
+      <td>{{object_name}}</td>
+      <td>{{subobject_name}}</td>
+      <td>{{object_type}}</td>
+      <td>{{created}}</td>
+    </tr>
+  {{/objects.rows}}
+  </tbody>
+</table>
+</body>
+</html>
+```
+
+查看 noradle-demo 中的 db_src_b.example，其中demo索引页包含了 ejs, swig, jade, mustache, handlebars 5 个范例。
 
 和 cache 机制的冲突处理策略(todo)
 --------------------------------------------------
