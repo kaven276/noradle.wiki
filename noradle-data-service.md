@@ -457,8 +457,21 @@ cfg.template_dir 指定了模板文件保存的基础目录，template 参数指
 
 test.jade
 ```text
-doctype htmlhtml  body    table(rules="all")      caption        a(href="http://jade-lang.com/",target="jade") learn jade        | |        a(href="./template/test.jade") template source      tbody        each o in objects.rows          tr            td= o.object_name            td= o.subobject_name            td= o.object_type            td= o.created
-
+doctype html
+html
+  body
+    table(rules="all")
+      caption
+        a(href="http://jade-lang.com/",target="jade") learn jade
+        | |
+        a(href="./template/test.jade") template source
+      tbody
+        each o in objects.rows
+          tr
+            td= o.object_name
+            td= o.subobject_name
+            td= o.object_type
+            td= o.created
 ```
 
 test.hlb
