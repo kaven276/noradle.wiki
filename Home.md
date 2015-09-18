@@ -8,3 +8,5 @@ Welcome to the noradle wiki!
 
 [The good of reverse connect to oracle database](./wiki/The-good-of-reverse-connect-to-oracle-database)
 
+[noradle data service](./wiki/noradle-data-service)
+
