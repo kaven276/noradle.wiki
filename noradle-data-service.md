@@ -33,9 +33,9 @@ print sys_refcursor
 ----------------------
 
 * 要将一个 SQL query 的结果输出，只要调用 rs.print(name, sys_refcursor) 或 rs.print(sys_refcursor)。
-* 对于第二种没有 name 参数的调用，系统根据请求特征分别自动命名为 $OBJECTS,$OBJECT,$DATA。
-* 首先只要使用了 rs.print 都会自动设定 Content-Type: text/resultsets，开发人员不用在手动指定了。
-* 服务端和客户端的 parser 处理器看到响应头Content-Type: text/resultsets，就会知道是原始结果集从而启动解析处理工作。
+* 对于第二种没有 name 参数的调用，系统根据请求特征分别自动命名为 $OBJECTS, $OBJECT, $DATA。
+* 首先只要使用了 rs.print 都会自动设定 Content-Type: text/resultsets，开发人员不用再手动指定了。
+* 服务端和客户端的 parser 处理器看到响应头Content-Type: text/resultsets，就会知道是原始结果集从而进行解析。
 
 resultsets 支持的数据结构的概览
 -----------------------------
@@ -44,8 +44,8 @@ resultsets 支持的数据结构的概览
 * 安全注释
 * 多个 result set 共存
 * 多个 result set 形成层次数据
-* 进一步形成不限层级数据
-* 支持指定哪个字段为 key，输出 object 代替 array
+* 进一步形成不限层级数据 (todo)
+* 支持指定哪个字段为 key，输出 object 代替 array (todo)
 
 meta data
 -------------
@@ -65,8 +65,8 @@ safe resultsets format
 因此选择一个不可见字符加标准的换行符和加标准的逗号作为记录分割符(也是换行符)和字段分隔符。
 这样响应结果既能分割安全，又不影响直接查看。具体如下：
 
-* "\x1E\n" 记录分隔符   代表原来的行分割
-* "\x1F,", 单元分隔符   代表原来的逗号列分隔符
+* "\x1E\n" - 记录分隔符   代表原来的行分割
+* "\x1F," - 单元分隔符   代表原来的逗号列分隔符
 
 ### servlet 输出多个结果集
 
@@ -121,6 +121,7 @@ examples
 * $OBJECTS if a REST url for object collection
 * $OBJECT if a REST url for single object
 
+source
 ```plsql
 create or replace package body team_player_h is
 
@@ -133,6 +134,26 @@ create or replace package body team_player_h is
      end;
 ...
 end team_player_h;
+```
+
+raw output
+```text
+[$DATA]
+TID:2,MID:2,NAME:1,NICK:1,NUM:2,TELE:1,BIRTH:12,POS:1,X:2,Y:2
+0,7,陈添翼,添翼,7,,,,313,479
+0,8,张祝,大树,8,,,,885,307
+0,9,金波,Inzaghi,9,,,,11,278
+0,11,付学军,老付,11,,,,6,453
+0,12,顾若正,跑,12,,,,6,546
+0,13,葛洋,,13,,,,615,432
+0,18,代猛,Diamond,18,,,,12,189
+0,19,陈珂炜,Kevin,19,,,,395,86
+0,26,黄帆,国米,26,,,,731,104
+0,5,李勇,安德范,5,15620001781,1976-10-26 00:00:00,后腰,618,583
+0,10,晓璐,,10,,,后腰,613,276
+0,1,唐茂强,唐导,1,,,右边锋,881,459
+0,6,张晓雷,战士,6,,,后腰,8,364
+
 ```
 
 2) more complex example
@@ -239,7 +260,7 @@ converted javascript object graph:
 意义
 ------
 
- 由客户端解析原始格式数据，网络传输量明显减少，并将服务端集中的压力分散开，特别是针对node单CPU处理线程机制尤为重要。
+ 由客户端解析原始格式数据，网络传输量明显减少，并将服务端集中转换的压力分散开，特别是针对node单CPU处理线程机制尤为重要。
 
 为了减轻node服务进程的CPU处理工作量，
 尽量使得 node 服务只做最基本的协议转接通道，
@@ -253,12 +274,15 @@ noradle 如何判断客户端支持 raw format 解析
 -----------------------------------------------------------------
 
 符合以下条件可以判断客户端具有RAW响应解析能力，它只要原始格式数据
+
 1. 客户端请求头accept包含text/resultsets类型
 2. 查询串中包含useraw则被认定客户端只要raw格式自行处理(这个主要用于angularjs 的 JSONP 调用)
 
 这样设计的理由：
+
 1. 传统的 consumer 都希望 JSON 数据
 2. 除非客户端指定要 text/resultsets。
+
 如果客户端有自行转换能力，则显示请求 text/resultsets 或增加 useraw 到 query string，
 否则一律自动转换成 JSON/JSONP/futher(xml,yaml,template) 等等。
 
@@ -453,3 +477,4 @@ doctype htmlhtml  body    table(rules="all")      caption        a(href="http://
 Todo & Plan
 ============
 
+* 不用 sql 输出简单名值对数据，简化代码，提升执行效率
