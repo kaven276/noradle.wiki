@@ -102,15 +102,68 @@ binary_double 101
 raw 23
 ```
 
-scalar variables
------------------
+scalar variables (sql)
+----------------------
 
 可以通过 open c for select p1 as n1, p2 as n2, .... from dual;
 然后将其带入 rs.print(c) 来输出 scalar 数据，并为每项数据命名。
 
+scalar variables (direct)
+--------------------------
+
+通过调用以下 API 来直接输出名值对，支持字符串、数字、日期、布尔4中类型。
+
+* rs.nv(n varchar2, v varchar2);
+* rs.nv(n varchar2, v number);
+* rs.nv(n varchar2, v date);
+* rs.nv(n varchar2, v boolean);
+
+```plsql
+	procedure scalars is
+	begin
+		h.convert_json;
+		rs.nv('name', 'kaven276');
+		rs.nv('age', 39);
+		rs.nv('birth', sysdate - 39);
+		rs.nv('married', true);
+	end;
+```
+
+result
+```json
+{
+  "name": "kaven276",
+  "age": 39,
+  "birth": "2015-08-13 14:41:51",
+  "married": true
+}
+```
+
 hierachical data print
 ----------------------
 * 对于父子表，需要手工指定子表名称和配置
+
+```plsql
+open cur for
+     select b.kid, b.question, b.knowledge, b.qtype
+          from paper_item_t a, question_t b
+      where a.gid = cv.gid
+           and b.gid = cv.gid
+           and a.paper_id = v.paper_id
+           and a.kid = b.kid
+      order by a.kid asc;
+rs.print('questions', cur);
+
+open cur for
+     select c.kid, c.opt_text, c.is_right, c.hash
+          from ques_option_t c, paper_item_t a
+      where c.gid = cv.gid
+           and a.gid = cv.gid
+           and c.kid = a.kid
+           and a.paper_id = v.paper_id
+      order by a.kid asc;
+rs.print('options/kid|questions/kid', cur);
+```
 
 examples
 ------------
