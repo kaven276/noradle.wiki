@@ -60,7 +60,7 @@ safe resultsets format
 ### 安全的分隔符选择
 
 输出 result sets 时，使用什么字符或字符代表行分割和列分割非常重要。
-考虑到不能是输出中字段名称、类型名称、数据记录字段值中出现的。
+考虑到不能是字段名称、类型名称、数据记录字段值中出现的。
 同时又要在文本编辑器、excel等表格编辑器中直接查看。
 因此选择一个不可见字符加标准的换行符和加标准的逗号作为记录分割符(也是换行符)和字段分隔符。
 这样响应结果既能分割安全，又不影响直接查看。具体如下：
@@ -138,7 +138,7 @@ end team_player_h;
 
 raw output
 ```text
-[$DATA]
+[$OBJECTS]
 TID:2,MID:2,NAME:1,NICK:1,NUM:2,TELE:1,BIRTH:12,POS:1,X:2,Y:2
 0,7,陈添翼,添翼,7,,,,313,479
 0,8,张祝,大树,8,,,,885,307
@@ -147,7 +147,8 @@ TID:2,MID:2,NAME:1,NICK:1,NUM:2,TELE:1,BIRTH:12,POS:1,X:2,Y:2
 
 javascript object converted (for rest request, require objects)
 ```json
-[  {    "tid": 0,    "mid": 7,    "name": "陈添翼",    "nick": "添翼",    "num": 7,    "tele": "",    "birth": "",    "pos": "",    "x": 313,    "y": 479  },  {    "tid": 0,    "mid": 8,    "name": "张祝",    "nick": "大树",    "num": 8,    "tele": "",    "birth": "",    "pos": "",    "x": 885,    "y": 307  }]
+[  {    "tid": 0,    "mid": 7,    "name": "陈添翼",    "nick": "添翼",    "num": 7,    "tele": "",    "birth": "",    "pos": "",    "x": 313,    "y": 479  },  {    "tid": 0,    "mid": 8,    "name": "张祝",    "nick": "大树",    "num": 8,    "tele": "",    "birth": "",    "pos": "",    "x": 885,    "y": 307  }
+
 
 ```
 
@@ -175,13 +176,13 @@ create or replace package body db_src_b is
           h.line('# You can use some standard parser or write your own ' ||
                           'parsers to convert the raw resultsets to javascript data object');
           h.line('# see PL/SQL source at ' || r.dir_full || '/src_b.proc/' || r.prog);
-    
+   
           open cur for
                select a.object_name, a.subobject_name, a.object_type, a.created
                     from user_objects a
                 where rownum <= r.getn('limit', 8);
           rs.print('objects', cur);
-    
+   
           open cur for
                select v1 as name, v2 as val, v3 as ctime, r.getc('param1') p1, r.getc('param2') p2, r.getc('__parse') pnull
                     from dual;
@@ -287,9 +288,7 @@ noradle 如何判断客户端支持 raw format 解析
 如果 query string 中包含 useraw 参数，则以 RAW 格式响应。
 
 对于希望以 raw format 响应的 JSONP 内容，
-其中不可见的换行符转换为 "\n" 字符串来符合 javascript 代码对含有换行的字符串的源文件格式要求，
-
-以解决正常的 javascrip 源码无法支持字符串换行的问题。
+其中不可见的换行符转换为 "\n" 字符串来符合 javascript 代码对含有换行的字符串的源文件格式要求，以解决正常的 javascrip 源码无法支持字符串换行的问题。
 
 noradle http 服务直接提供客户端支持文件
 -------------------------------------------------------
@@ -328,9 +327,9 @@ REST URL patten 参考：http://rest.elkstein.org/2008/02/what-is-rest.html。
 
 举例：
 
-* /team/:tid/member/:mid
-* post /team/:tid/member, will create a new member
-* put /team/:tid/member/:mid will create new one with :mid or replace it
+* GET/team/:tid/member/:mid
+* POST /team/:tid/member, will create a new member
+* PUT /team/:tid/member/:mid will create new one with :mid or replace it
 
 
 ###规则
@@ -462,7 +461,7 @@ html
   body
     table(rules="all")
       caption
-        a(href="http://jade-lang.com/",target="jade") learn jade
+        a(href="http://jade-lang.com/",target="jade";) learn jade
         | |
         a(href="./template/test.jade") template source
       tbody
@@ -480,7 +479,7 @@ test.hlb
 <body>
 <table rules="all">
   <caption>
-    <a href="http://handlebarsjs.com/" target="handlebars">learn handlebars</a>
+    <a href="http://handlebarsjs.com/"; target="handlebars">learn handlebars</a>
     |
     <a href="./template/test.hbs">template source</a>
   </caption>
