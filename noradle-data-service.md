@@ -118,6 +118,7 @@ scalar variables (direct)
 * rs.nv(n varchar2, v date);
 * rs.nv(n varchar2, v boolean);
 
+plsql source code
 ```plsql
 	procedure scalars is
 	begin
@@ -153,28 +154,93 @@ final result
 
 hierachical data print
 ----------------------
+
+API:
+
+`rs.print('child/fkColName|parent/pkColName', cur);`
+
 * 对于父子表，需要手工指定子表名称和配置
+* 通过在名称中在符号“|”后指定当前结果集属于哪个结果集的子数据，
+* 特别的在 fkColName 中指定子表中关联字段的名称，
+* 在 pkColName 中指定父表中关联字段的名称，
+* fkColName 不指定默认为是 pkColName，没有默认是子数据集第一个字段
+* pkColName 不指定默认是 fkColName，莫有默认是父数据集第一个字段
+* fkColName 以“-”开头的，子记录中将不包含该字段，因为和父数据集的pkColName属性重复
 
 ```plsql
-open cur for
-     select b.kid, b.question, b.knowledge, b.qtype
-          from paper_item_t a, question_t b
-      where a.gid = cv.gid
-           and b.gid = cv.gid
-           and a.paper_id = v.paper_id
-           and a.kid = b.kid
-      order by a.kid asc;
-rs.print('questions', cur);
+procedure pack_proc is
+  cur sys_refcursor;
+begin
+  open cur for
+    select a.object_name pack, a.created, a.status
+      from user_objects a
+     where a.object_type = 'PACKAGE'
+     order by 1 asc;
+  rs.print('packages', cur);
 
-open cur for
-     select c.kid, c.opt_text, c.is_right, c.hash
-          from ques_option_t c, paper_item_t a
-      where c.gid = cv.gid
-           and a.gid = cv.gid
-           and c.kid = a.kid
-           and a.paper_id = v.paper_id
-      order by a.kid asc;
-rs.print('options/kid|questions/kid', cur);
+  open cur for
+    select a.object_name pack, a.procedure_name "_"
+      from user_procedures a
+     where a.object_type = 'PACKAGE'
+       and a.procedure_name is not null
+     order by a.object_name asc, a.subprogram_id asc;
+  --rs.print('procedures', cur);
+  rs.print('procedures/pack|packages/pack', cur);
+end;
+```
+
+final result
+```json
+{
+  "packages": {
+    "name": "packages",
+    "attrs": [
+      {
+        "name": "pack",
+        "dataType": 1
+      },
+      {
+        "name": "created",
+        "dataType": 12
+      },
+      {
+        "name": "status",
+        "dataType": 1
+      }
+    ],
+    "rows": [
+      {
+        "pack": "BASIC_IO_B",
+        "created": "2015-04-20 16:39:54",
+        "status": "VALID",
+        "procedures": [
+          "REQ_INFO",
+          "OUTPUT",
+          "PARAMETERS",
+          "KEEP_URLENCODED",
+          "ANY_SIZE"
+        ]
+      },
+    ...
+    ]
+  },
+  "procedures": {
+    "name": "procedures",
+    "attrs": [
+      {
+        "name": "pack",
+        "dataType": 1
+      },
+      {
+        "name": "_",
+        "dataType": 1
+      }
+    ],
+    "parent": "packages",
+    "pk": "pack",
+    "fk": "pack"
+  }
+}
 ```
 
 examples
