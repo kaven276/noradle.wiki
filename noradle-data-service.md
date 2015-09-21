@@ -129,7 +129,19 @@ scalar variables (direct)
 	end;
 ```
 
-result
+raw result
+```text
+
+*s|name=kaven276
+
+*n|age=39
+
+*d|birth=2015-08-13 15:16:23
+
+*b|married=T
+```
+
+final result
 ```json
 {
   "name": "kaven276",
