@@ -147,9 +147,32 @@ TID:2,MID:2,NAME:1,NICK:1,NUM:2,TELE:1,BIRTH:12,POS:1,X:2,Y:2
 
 javascript object converted (for rest request, require objects)
 ```json
-[  {    "tid": 0,    "mid": 7,    "name": "陈添翼",    "nick": "添翼",    "num": 7,    "tele": "",    "birth": "",    "pos": "",    "x": 313,    "y": 479  },  {    "tid": 0,    "mid": 8,    "name": "张祝",    "nick": "大树",    "num": 8,    "tele": "",    "birth": "",    "pos": "",    "x": 885,    "y": 307  }
-
-
+[
+  {
+    "tid": 0,
+    "mid": 7,
+    "name": "陈添翼",
+    "nick": "添翼",
+    "num": 7,
+    "tele": "",
+    "birth": "",
+    "pos": "",
+    "x": 313,
+    "y": 479
+  },
+  {
+    "tid": 0,
+    "mid": 8,
+    "name": "张祝",
+    "nick": "大树",
+    "num": 8,
+    "tele": "",
+    "birth": "",
+    "pos": "",
+    "x": 885,
+    "y": 307
+  }
+]
 ```
 
 2) more complex example
