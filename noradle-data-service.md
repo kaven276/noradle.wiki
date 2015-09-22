@@ -152,6 +152,48 @@ final result
 }
 ```
 
+scalar array, not object array
+------------------------------
+
+By default, `rs.print` will produce array of objects,
+but if the SQL query have a column aliased as "-",
+noradle will treat the result as a array of single column values for that "-" aliased column.
+
+example:
+
+source 
+```plsql
+	procedure scalar_array is
+		cur sys_refcursor;
+	begin
+		open cur for
+			select a.object_name "-" from user_objects a where a.object_type = 'PACKAGE' order by 1 asc;
+		rs.print('packages', cur);
+	end;
+```
+
+final result
+```json
+{
+  "packages": {
+    "name": "packages",
+    "attrs": [
+      {
+        "name": "-",
+        "dataType": 1
+      }
+    ],
+    "rows": [
+      "ATTR_TAGP_DEMO_B",
+      "AUTH_B",
+      "AUTH_S",
+      ...
+    ]
+  }
+}
+```
+
+
 hierachical data print
 ----------------------
 
