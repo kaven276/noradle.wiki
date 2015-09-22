@@ -37,6 +37,69 @@ print sys_refcursor
 * 首先只要使用了 rs.print 都会自动设定 Content-Type: text/resultsets，开发人员不用再手动指定了。
 * 服务端和客户端的 parser 处理器看到响应头Content-Type: text/resultsets，就会知道是原始结果集从而进行解析。
 
+basic examples
+---------------
+
+print with default name
+
+* $DATA if not in REST url request
+* $OBJECTS if a REST url for object collection
+* $OBJECT if a REST url for single object
+
+source
+```plsql
+create or replace package body team_player_h is
+
+     procedure query is
+          cur sys_refcursor;
+     begin
+          open cur for
+               select a.* from team_player_t a where a.tid = r.getn('i$team');
+          rs.print(cur);
+     end;
+...
+end team_player_h;
+```
+
+raw output
+```text
+[$OBJECTS]
+TID:2,MID:2,NAME:1,NICK:1,NUM:2,TELE:1,BIRTH:12,POS:1,X:2,Y:2
+0,7,陈添翼,添翼,7,,,,313,479
+0,8,张祝,大树,8,,,,885,307
+
+```
+
+javascript object converted (for rest request, require objects)
+```json
+[
+  {
+    "tid": 0,
+    "mid": 7,
+    "name": "陈添翼",
+    "nick": "添翼",
+    "num": 7,
+    "tele": "",
+    "birth": "",
+    "pos": "",
+    "x": 313,
+    "y": 479
+  },
+  {
+    "tid": 0,
+    "mid": 8,
+    "name": "张祝",
+    "nick": "大树",
+    "num": 8,
+    "tele": "",
+    "birth": "",
+    "pos": "",
+    "x": 885,
+    "y": 307
+  }
+]
+```
+
 resultsets 支持的数据结构的概览
 -----------------------------
 * meta/data
@@ -285,6 +348,8 @@ API:
 * pkColName 不指定默认是 fkColName，莫有默认是父数据集第一个字段
 * fkColName 以“-”开头的，子记录中将不包含该字段，因为和父数据集的pkColName属性重复
 
+parent/child example:
+
 ```plsql
 procedure pack_proc is
   cur sys_refcursor;
@@ -361,70 +426,113 @@ final result
 }
 ```
 
-examples
-------------
+key-value in child
+-------------------
 
-1) print with default name
+example:
 
-* $DATA if not in REST url request
-* $OBJECTS if a REST url for object collection
-* $OBJECT if a REST url for single object
-
-source
+plsql source
 ```plsql
-create or replace package body team_player_h is
-
-     procedure query is
-          cur sys_refcursor;
-     begin
-          open cur for
-               select a.* from team_player_t a where a.tid = r.getn('i$team');
-          rs.print(cur);
-     end;
-...
-end team_player_h;
+	procedure pack_kv_child is
+		cur sys_refcursor;
+	begin
+		open cur for
+			select a.object_name pack, a.created, a.status
+				from user_objects a
+			 where a.object_type = 'PACKAGE'
+			 order by 1 asc;
+		rs.print('packages^-', cur);
+	
+		open cur for
+			select a.object_name pack, a.procedure_name proc, a.subprogram_id
+				from user_procedures a
+			 where a.object_type = 'PACKAGE'
+				 and a.procedure_name is not null
+			 order by a.object_name asc, a.subprogram_id asc;
+		rs.print('procedures^-proc/-pack|packages/pack', cur);
+	end;
 ```
 
-raw output
-```text
-[$OBJECTS]
-TID:2,MID:2,NAME:1,NICK:1,NUM:2,TELE:1,BIRTH:12,POS:1,X:2,Y:2
-0,7,陈添翼,添翼,7,,,,313,479
-0,8,张祝,大树,8,,,,885,307
-
-```
-
-javascript object converted (for rest request, require objects)
+json result
 ```json
-[
-  {
-    "tid": 0,
-    "mid": 7,
-    "name": "陈添翼",
-    "nick": "添翼",
-    "num": 7,
-    "tele": "",
-    "birth": "",
-    "pos": "",
-    "x": 313,
-    "y": 479
+{
+  "packages": {
+    "name": "packages",
+    "attrs": [
+      {
+        "name": "pack",
+        "dataType": 1
+      },
+      {
+        "name": "created",
+        "dataType": 12
+      },
+      {
+        "name": "status",
+        "dataType": 1
+      }
+    ],
+    "key": "pack",
+    "stripKey": true,
+    "hash": {
+      "AUTH_B": {
+        "created": "2015-04-20 16:39:54",
+        "status": "VALID",
+        "procedures": {
+          "BASIC": {"subprogram_id": 1},
+          "DIGEST": {"subprogram_id": 2},
+          "COOKIE_GAC": {"subprogram_id": 3},
+          "LOGIN": {"subprogram_id": 4},
+          "LOGOUT": {"subprogram_id": 5},
+          "PROTECTED_PAGE": {"subprogram_id": 6},
+          "BASIC_AND_COOKIE": {"subprogram_id": 7},
+          "LOGOUT_BASIC": {"subprogram_id": 8},
+          "CHECK_UPDATE": {"subprogram_id": 9}
+        }
+      },
+      ...
+      "XML_PAGE_B": {
+        "created": "2015-04-20 16:39:54",
+        "status": "VALID",
+        "procedures": {
+          "XMLGEN_STR": {"subprogram_id": 1},
+          "XMLGEN_CUR": {"subprogram_id": 2},
+          "XMLGEN_HIER": {"subprogram_id": 3},
+          "SQL_USERS": {"subprogram_id": 4},
+          "XML_USERS_CSS": {"subprogram_id": 5},
+          "XML_USERS_XSL_CLI": {"subprogram_id": 6},
+          "XML_USERS_XSL_SVR": {"subprogram_id": 7}
+        }
+      }
+    }
   },
-  {
-    "tid": 0,
-    "mid": 8,
-    "name": "张祝",
-    "nick": "大树",
-    "num": 8,
-    "tele": "",
-    "birth": "",
-    "pos": "",
-    "x": 885,
-    "y": 307
+  "procedures": {
+    "name": "procedures",
+    "attrs": [
+      {
+        "name": "pack",
+        "dataType": 1
+      },
+      {
+        "name": "proc",
+        "dataType": 1
+      },
+      {
+        "name": "subprogram_id",
+        "dataType": 2
+      }
+    ],
+    "key": "proc",
+    "stripKey": true,
+    "parent": "packages",
+    "pk": "pack",
+    "fk": "pack"
   }
-]
+}
 ```
 
-2) more complex example
+complex example
+-----------------
 
 * use rs.print(name, sys_refcursor) to name each SQL query result set
 * print multiple SQL query result sets with each name
