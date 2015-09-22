@@ -155,9 +155,12 @@ final result
 scalar array, not object array
 ------------------------------
 
+当一个字段名称为"-" 时，代表结果集就是该字段值的数组，其中项都是直接量，不是对象。
+
 By default, `rs.print` will produce array of objects,
 but if the SQL query have a column aliased as "-",
 noradle will treat the result as a array of single column values for that "-" aliased column.
+And it's true for child result set too.
 
 example:
 
@@ -193,6 +196,79 @@ final result
 }
 ```
 
+key-value hash instead of array of object
+------------------------------------------
+
+rs.print 输出的结果集默认输出记录集到 rows array 中，
+通过设定 key 字段，可以将结果生成到 hash 中，
+其中 key-value 为 (key -> record object)。
+
+- 这个非常关键，可以帮助形成有关系(非父子包含)数据间的关联
+- 一些配置数据的输出就简化了，因为本来就是通过 key 访问的
+- 从而可以将一个数据库中的局部数据集完整的提供给客户端
+- 不同时输出 array/hash，因为数据冗余太大，
+- 通过 rs.print('name^-key, sys_refcur)
+
+API:
+
+通过 rs.print('name^-key, sys_refcur)
+
+* 当结果集名称包含^时，不再生成 rows array，改为生成 hash object
+* rs.print('name^key', sys_refcursor) 会以key字段作为hash key
+* rs.print('name^', sys_refcursor) 会以第一个字段作为hash key
+* rs.print('name^-', sys_refcursor) ^ 后跟着“-”，value object 自动去除 key 字段
+
+example:
+
+plsql source
+```plsql
+	procedure pack_kv is
+		cur sys_refcursor;
+	begin
+		open cur for
+			select a.object_name pack, a.created, a.status
+				from user_objects a
+			 where a.object_type = 'PACKAGE'
+			 order by 1 asc;
+		rs.print('packages^-', cur);
+	end;
+```
+
+json result
+```json
+{
+  "packages": {
+    "name": "packages",
+    "attrs": [
+      {
+        "name": "pack",
+        "dataType": 1
+      },
+      {
+        "name": "created",
+        "dataType": 12
+      },
+      {
+        "name": "status",
+        "dataType": 1
+      }
+    ],
+    "key": "pack",
+    "stripKey": true,
+    "hash": {
+      "ATTR_TAGP_DEMO_B": {
+        "created": "2015-04-20 16:39:54",
+        "status": "VALID"
+      },
+      ...
+      "XML_PAGE_B": {
+        "created": "2015-04-20 16:39:54",
+        "status": "VALID"
+      }
+    }
+  }
+}
+```
 
 hierachical data print
 ----------------------
