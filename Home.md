@@ -20,6 +20,26 @@ see [noradle](https://github.com/kaven276/noradle) for latest version in github.
 
 see [noradle](https://www.npmjs.com/package/noradle) for latest npm publishment in npm registry.
 
+Overview
+==========
+
+1. psp.web. NodeJS act as http gateway to convert and pass http request data onto oracle PL/SQL procedure
+and receive and transfer back what the PL/SQL produce.
+2. call in db driver. Provide javascript API to access PL/SQL page and facilities to product result sets
+and convert them into javascript objects.
+3. call out facility as repeated call in listen for new messages.
+
+see [Introduction](http://docs.noradle.com/introduction.html) for more intro.
+
+see [Noradle's Goal](http://docs.noradle.com/NoradleGoal.html)(in chinese) to understand what noradle aim for.
+
+see [Noradle meta introduction PPT](http://docs.noradle.com/noradle_meta_intro.pptx)(in chinese)
+to understand thinking or noradle.
+
+see [noradle-demo](https://github.com/kaven276/noradle-demo) for example app of noradle
+or see ready demo server at http://unidialbook.com/demo.
+All noradle features are shown in demo app.
+
 introduction & features & advantages
 =====================================
 
