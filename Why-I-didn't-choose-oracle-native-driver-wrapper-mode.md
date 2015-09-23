@@ -29,7 +29,16 @@ below is the installation requirement of node-oracle
 
 Other than install oracle client software package,
 you need ENV/os-lib/tool/symlink to let node-to-oracle driver to work!
-But if it's not on linux, but on windows or macos ?
+But if it's not on linux, but on windows or MAC OS ?
+
+**No No No, all items in the above list is not required at all for Noradle.**
+
+  For Noradle, All you need to install on is just node and oracle,
+there are no any types of oracle client driver required,
+nor oracle instant client required.
+
+  If you can install node and oracle on your server on any OS,
+you can install noradle on your server.
 
 You can just call oracle as data service, not full servlet
 ===========================================================
