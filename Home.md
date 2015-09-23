@@ -20,8 +20,6 @@ application development
 
 [overall of handlerHTTP](./handlerHTTP)
 
-[data service](./noradle-data-service)
-
 [html/xml service](./print-API)
 
 [app mode](./app-mode)
@@ -29,6 +27,8 @@ application development
 [cookie,session,sso](./cookie,session,sso)
 
 [caching](./caching)
+
+[NDBC data service](./noradle-data-service)
 
 noradle low level architecture
 ==============================
