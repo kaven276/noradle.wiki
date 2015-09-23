@@ -7,9 +7,12 @@ It can be put in `http.createServer(*)` or `connect.use(*)`, `express.use(*)`,
 so you can integrate noradle servlet handler in a complex node app,  
 but noradle doesn't support a direct way to run a http server.  
 
-map http/oracle request info
+request info
 =============================
 
+http request info will be parsed by noradle and send to oracle by name/value pairs.
+
+for how noradle map request info between http request and oracle request, 
 see <https://github.com/kaven276/noradle/wiki/oraReq-control-headers>
 
 form submit info
@@ -25,9 +28,46 @@ response filters
 =================
 
 * auto ETag using md5 for response body
+* feedback anti repeated post
 * resultsets to object/JSON
 * gzip/deflate compression
 * content-md5
+
+auto ETag using md5 for response body
+--------------------------------------
+
+Noradle support md5 computation of original response as http response header ETag,
+the computation occur at oracle side,
+so a MD5 match between request and new result MD5 will save transfer of original response.
+
+API:
+
+* `h.etag_md5_on` will compute MD5 as ETag
+* `h.etag_md5_off` will not compute MD5
+* `h.etag_md5_auto` will compute MD5 if Noradle feel it deserve, it's just the same as off at now.
+
+feedback anti repeated post
+----------------------------
+
+
+
+resultsets to object/JSON
+--------------------------
+
+if original response header Content-Type is "text/resultsets",
+Noradle http server will convert it to javascript data object.
+
+The following API will set Content-Type to "text/resultsets".
+
+* `h.convert_json`
+* `rs.print` it will call `h.convert_json` internally
+* `h.convert_json_template` it will cause conversion to js data and apply it to a template of some template engine
+
+For NDBC call, the final result is javascript data object,
+for HTTP call, the final result is converted to JSON format
+if Noradle find client will not do convert by itself.
+
+For detail documentation, see [noradle data service](./noradle-data-service).
 
 response compression
 ----------------------
