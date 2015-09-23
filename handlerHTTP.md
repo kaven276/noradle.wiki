@@ -51,13 +51,13 @@ response compression
 * request header Accept-Encoding include gzip or deflate
 * response body byte length is greater than threshold or servlet say it must do compression
 
-control APIs
+### control APIs
 
 for all APIs, it must be true for compression that request header Accept-Encoding include gzip or deflate,
 
-* h.content_encoding_try will do compression 
-* h.content_encoding_auto will do compression if body length is greater than cfg.zip_threshold(default to 1k)
-* h.content_encoding_identity will disable compression
+* `h.content_encoding_try` will do compression 
+* `h.content_encoding_auto` will do compression if body length is greater than cfg.zip_threshold(default to 1k)
+* `h.content_encoding_identity` will disable compression
 
 configuration
 =========================
