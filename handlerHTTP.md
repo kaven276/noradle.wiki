@@ -24,10 +24,40 @@ If a form parameter name used both in URL and post entity, the URL part is overr
 response filters
 =================
 
-* resultsets to object/JSON
-* content-md5
 * auto ETag using md5 for response body
+* resultsets to object/JSON
 * gzip/deflate compression
+* content-md5
+
+response compression
+----------------------
+
+### where to do zip?
+  
+* 如果页面压缩由 nodeJS 去做，带来的问题就是，nodeJS 侧的 cpu 负担会加大，而 nodeJS 可能只能利用一个CPU内核。
+* node 做压缩，那么在 oracle 端，无论是采用 chunked transfer 还是完整长度传输，oracle 端的设计会大大简化。
+* oracle db 服务器往往 cpu 都比较充足，而 cpu 相对 io 负载相对比较空闲，由此看在 oracle 侧做 gzip 是比较合适的。
+* node 可以做 cluster 解决这个问题，同时，可以通过负载均衡服务器将负载分配到多台node中，而 gzip 算法其实也不太消耗CPU。
+* NodeJS 负载均衡服务器是一个反向代理，可以根据 BSID 将请求分散到不同的 node 服务器上，因此可以完全保证会话。
+
+考虑到 zip 可能会在做完 response conversion(在node侧执行) 后最后一步执行，因此在 oracle 侧根本就不能做，因此最终选择在 node 侧做压缩，并且是后处理的最后一个步骤。
+
+### 支持那些压缩算法
+
+支持 gzip/deflate 两种算法，因为在http 协议的压缩算法中，nodejs 就支持这两个。
+
+### 启用机制
+
+* request header Accept-Encoding include gzip or deflate
+* response body byte length is greater than threshold or servlet say it must do compression
+
+control APIs
+
+for all APIs, it must be true for compression that request header Accept-Encoding include gzip or deflate,
+
+* h.content_encoding_try will do compression 
+* h.content_encoding_auto will do compression if body length is greater than cfg.zip_threshold(default to 1k)
+* h.content_encoding_identity will disable compression
 
 configuration
 =========================
