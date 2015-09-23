@@ -15,8 +15,8 @@ introduction & features & advantages
 
 [ECO and in use APPs](./ECO-and-in-use-APPs)
 
-application develope
-=====================
+application development
+=======================
 
 [overall of handlerHTTP](./handlerHTTP)
 
