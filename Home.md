@@ -6,7 +6,16 @@ Welcome to the noradle wiki!
 
 [Noradle's three parts](./Noradle's-three-parts)
 
-[The good of reverse connect to oracle database](./The-good-of-reverse-connect-to-oracle-database)
+[innovative thinking](./innovative-thinking)
+
+[最好的 app logic 容器，oracle database; The best app logic container oracle database.](./最好的-app-logic-容器，oracle-database;-The-best-app-logic-container----oracle-database.)
+
+[ECO and in use APPs](./ECO-and-in-use-APPs)
+
+application develope
+=====================
+
+[overall of handlerHTTP](./handlerHTTP)
 
 [data service](./noradle-data-service)
 
@@ -14,5 +23,38 @@ Welcome to the noradle wiki!
 
 [app mode](./app-mode)
 
+[cookie,session,sso](./cookie,session,sso)
+
 [caching](./caching)
 
+noradle low level architecture
+==============================
+
+[The good of reverse connect to oracle database](./The-good-of-reverse-connect-to-oracle-database)
+
+[UTL_TCP based node to oracle connectivity, noradle dispatcher architecture](./UTL_TCP-based-node-to-oracle-connectivity,-noradle-dispatcher-architecture)
+
+[dispatcher architecture](./dispatcher-architecture)
+
+[compare to websocket protocol](https://github.com/kaven276/noradle/wiki/compare-to-websocket-protocol)
+
+[deployment and administration](deployment-and-administration)
+
+[Robustness of NORADLE](./Robustness-of-NORADLE)
+
+[The creative dispatcher architecture of NORADLE](./The-creative-dispatcher-architecture-of-NORADLE)
+
+
+
+comparison with other techniques
+=================================
+
+### compare other oracle based techniques
+
+[Why I didn't choose oracle native driver wrapper mode](./Why-I-didn't-choose-oracle-native-driver-wrapper-mode)
+
+[compare to oracle's node oracledb](./compare-to-oracle's-node-oracledb)
+
+### compare other application architectures
+
+[vs other web tech](./vs-other-web-tech)
