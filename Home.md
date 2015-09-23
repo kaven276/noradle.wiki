@@ -2,6 +2,24 @@ Welcome to the noradle wiki!
 
 <style>p{text-indent:2em;line-height:1.5em;letter-spacing:2px;}</style>
 
+prefix
+===========
+
+Noradle is for Node & Oracle integration,
+with the aid of Node, to build a information system,
+just write nearly all business logic in in PL/SQL store procedure code;
+node, in front of oracle, provide access to oracle by HTTP,
+and node javascript code can access oracle directly by noradle NDBC,
+oracle plsql can send out message to node by repeated NDBC call.
+
+The formal repository name is 'noradle',
+**all-node-oracle** is just a synonym used for npm search and github search,
+never `npm install all-node-oracle`.
+
+see [noradle](https://github.com/kaven276/noradle) for latest version in github.
+
+see [noradle](https://www.npmjs.com/package/noradle) for latest npm publishment in npm registry.
+
 introduction & features & advantages
 =====================================
 
