@@ -13,6 +13,8 @@ introduction & features & advantages
 
 [最好的 app logic 容器，oracle database; The best app logic container oracle database.](./最好的-app-logic-容器，oracle-database;-The-best-app-logic-container----oracle-database.)
 
+[technique stack](./technique-stack)
+
 [ECO and in use APPs](./ECO-and-in-use-APPs)
 
 application development
