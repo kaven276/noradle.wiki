@@ -8,9 +8,11 @@ Welcome to the noradle wiki!
 
 [The good of reverse connect to oracle database](./The-good-of-reverse-connect-to-oracle-database)
 
-[noradle data service](./noradle-data-service)
+[data service](./noradle-data-service)
 
-[noradle html/xml service](./print-API)
+[html/xml service](./print-API)
 
-[noradle caching](./caching)
+[app mode](./app-mode)
+
+[caching](./caching)
 
