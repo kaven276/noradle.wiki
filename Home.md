@@ -2,7 +2,10 @@ Welcome to the noradle wiki!
 
 <style>p{text-indent:2em;line-height:1.5em;letter-spacing:2px;}</style>
 
-[A-brief-introduction-to-Noradle-(Chinese-Version)](./A-brief-introduction-to-Noradle-(Chinese-Version\))
+introduction & features & advantages
+=====================================
+
+[A-brief-introduction-to-Noradle-(Chinese-Version)](./A-brief-introduction-to-Noradle-%28Chinese-Version%29)
 
 [Noradle's three parts](./Noradle's-three-parts)
 
