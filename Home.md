@@ -12,3 +12,5 @@ Welcome to the noradle wiki!
 
 [noradle html/xml service](./print-API)
 
+[noradle caching](./caching)
+
