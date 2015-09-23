@@ -74,6 +74,7 @@ iframe/frameset 方式只能共享基础javascript库，但是不能共享css库
 
 瘦应用服务器计划
 ----------------
+
 principles
 1. never deploy application/business logic or software unit to app server
 2. never process application/business data or payload in app server
@@ -82,6 +83,34 @@ principles
 5. most work should be done in client side
 
 
+使用 websocket/dnode 实现前后端通信
+===================================
+
+使用 http 进行前后端通信存在以下缺点：
+
+1. 发送大量额外的无用的 http 头部信息
+2. 创建 TCP 的延时
+3. 不能进行消息推送
+
+使用 websocket 后，上述问题将得到解决，webapp 性能会得到进一步提升。
+
+event push to browser/client
+-----------------------------
+
+If oracle can push event (data change , AQ message, dbms event),
+we can develop very inspiring applications like below:
+
+1. 实时组队编辑。大家可以同时编辑一个文档，可以实时看到别人都在改哪些部分。
+2. 自动任务列表台。比如管理员需要处理的审批列表可以自动推送到审核员的主任务界面上。
+3. 实时的 BBS，当论坛有新消息时，自动推送。
+4. 实时访问日志，实时错误日志
+
+架构设想：
+
+1. 利用 noradle repeated NDBC 来捕获新消息
+2. 消息的格式就是 resultsets, 可转换成 javascript data
+3. 一些消息可以使用 javascript 发送给其他的关联系统(比如说短信发送代理)
+4. nodeJS 端可以都有那些浏览器会话注册的哪类消息，受到的消息可以通过 websocket 发送甚至广播给浏览器端
 
 
 
