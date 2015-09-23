@@ -53,6 +53,8 @@ introduction & features & advantages
 
 [technique stack](./technique-stack)
 
+[history and future](history-and-future)
+
 [ECO and in use APPs](./ECO-and-in-use-APPs)
 
 application development
