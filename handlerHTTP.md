@@ -59,6 +59,18 @@ for all APIs, it must be true for compression that request header Accept-Encodin
 * `h.content_encoding_auto` will do compression if body length is greater than cfg.zip_threshold(default to 1k)
 * `h.content_encoding_identity` will disable compression
 
+content-md5 computation
+------------------------
+
+Noradle http server may compute MD5 hash value of the final response body,
+it's just for response entity integrity check,
+Noradle support it just for completeness of http protocol compliance.
+
+API
+* `h.content_md5_on` will enable computation of MD5 value for the response body
+* `h.content_md5_off` will disable computation of MD5 value for the response body
+* `h.content_md5_auto` will determine if compute MD5 automatically, it's just disable computation at now
+
 configuration
 =========================
 
