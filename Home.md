@@ -64,7 +64,7 @@ application development
 
 [oraReq control headers](oraReq-control-headers)
 
-[html/xml service](./print-API)
+[html/xml service](http://docs.noradle.com/pg_concise_api.html)
 
 [data service](./noradle-data-service)
 
